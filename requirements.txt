@@ -1,0 +1,12 @@
+# Versiones exactas con las que se midieron los resultados de resultados/
+duckdb==2.0.1
+pyarrow==26.0.1
+numpy==2.4.6
+psutil==7.2.2
+pytest==9.2.0
+kaggle==2.2.5
+six==1.17.0  # dependencia que kaggle 2.2.5 no declara
+openpyxl==3.1.5
+matplotlib==3.11.2
+pywin32==312; sys_platform == "win32"
+psycopg[binary]==3.3.9

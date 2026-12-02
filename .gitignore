@@ -1,0 +1,28 @@
+# --- Datos: NUNCA se suben (reglas de la competencia de Kaggle) ---
+data/
+*.csv
+*.csv.zip
+*.parquet
+*.duckdb
+*.duckdb.wal
+# Excepción: métricas propias (no son datos del dataset)
+!resultados/*.csv
+
+# --- Credenciales ---
+kaggle.json
+.env
+
+# --- Power BI: el .pbix lleva datos importados; se publica aparte ---
+*.pbix
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+
+# --- Python ---
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Página generada (se reconstruye con web/construir.py)
+web/dist/

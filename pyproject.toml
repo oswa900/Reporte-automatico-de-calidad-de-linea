@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bosch-calidad"
+version = "0.1.0"
+description = "Reporte automático de calidad de línea con el dataset Bosch Production Line Performance"
+requires-python = ">=3.11"
+dependencies = [
+  "duckdb>=1.1",
+  "pyarrow>=15",
+  "numpy>=1.26",
+  "psutil>=5.9",
+  "openpyxl>=3.1",
+  "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+descarga = ["kaggle>=1.6", "six"]
+excel = ["pywin32>=306; sys_platform == 'win32'"]   # tabla dinámica vía Excel COM
+postgres = ["psycopg[binary]>=3.1"]                  # capa de servicio en PostgreSQL
+
+[project.scripts]
+bosch-calidad = "bosch_calidad.pipeline:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

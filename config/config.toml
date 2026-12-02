@@ -1,0 +1,45 @@
+# Configuración del pipeline. Las rutas son relativas a la raíz del repo.
+
+[rutas]
+raw = "data/raw"          # zips descargados de Kaggle (no se versionan)
+bronze = "data/bronze"    # copia fiel en Parquet, con tipos
+silver = "data/silver"    # formato largo pieza x estación x fuente
+gold = "data/gold"        # esquema estrella exportado para Power BI
+warehouse = "data/warehouse.duckdb"
+resultados = "resultados" # métricas reales de ejecución (sí se versionan)
+
+[kaggle]
+competencia = "bosch-production-line-performance"
+archivos = ["train_numeric.csv.zip", "train_categorical.csv.zip", "train_date.csv.zip"]
+
+[ingesta]
+# Tamaño del bloque que lee pyarrow del CSV. Medido (experimento 2x2, equipo
+# conectado): 8 MB sin hilos y grupos de 25k reduce el pico 4.2-4.8 veces frente a
+# 32 MB con hilos, sin perder velocidad (resultados/benchmark_ingesta.csv).
+block_size_mb = 8
+# Leer varios bloques en paralelo: más RAM y, según lo medido, sin ganar velocidad.
+hilos = false
+# Filas por grupo de filas en el Parquet bronze, independiente del bloque de lectura.
+# Grupos muy chicos (un grupo por bloque) hacen lenta la escritura y la lectura.
+filas_por_grupo = 25000
+# Filas por lote al recorrer el Parquet bronze en la transformación.
+lote_filas = 50000
+
+[duckdb]
+memory_limit = "3GB"   # tope de RAM; lo que no cabe se escribe en disco
+threads = 4
+
+[periodos]
+# Las fechas del dataset están anonimizadas (unidades sin escala conocida).
+# "auto" estima el ciclo semanal con la autocorrelación de la producción.
+# Si la estimación falla, se usa el valor de respaldo, que es una HIPÓTESIS de
+# la comunidad de Kaggle (0.01 unidades = 6 min, 1 semana = 16.8 unidades).
+modo = "auto"
+unidades_por_semana_respaldo = 16.8
+
+[reporte]
+# Reporte semanal automático (python -m bosch_calidad.reporte). El correo se
+# configura con variables de entorno (SMTP_HOST, REPORTE_PARA...), nunca aquí.
+salida = "data/reportes"
+logs = "data/logs"
+semanas_tendencia = 12

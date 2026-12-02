@@ -3,7 +3,6 @@
 Una prueba de calidad de datos que nunca falla no prueba nada: por eso aquí se
 corrompen datos a propósito y se verifica que la regla correcta lo detecte.
 """
-import io
 import zipfile
 
 from bosch_calidad.config import cargar_config
@@ -48,7 +47,7 @@ def test_datos_limpios_pasan_la_compuerta(tmp_path):
 
 
 def test_id_duplicado_es_error(tmp_path):
-    cfg = _preparar(tmp_path, lambda z: _reescribir_csv(z, lambda l: l + [l[1]]))
+    cfg = _preparar(tmp_path, lambda z: _reescribir_csv(z, lambda filas: filas + [filas[1]]))
     hallazgos, _ = validar(cfg)
     r = _por_id(hallazgos)
     assert r["UNI-train_numeric"].resultado == "HALLAZGO"
@@ -79,15 +78,16 @@ def test_columna_fuera_de_convencion_es_error(tmp_path):
 
 
 def test_cli_devuelve_codigo_2_si_hay_errores(tmp_path, monkeypatch):
-    cfg = _preparar(tmp_path, lambda z: _reescribir_csv(z, lambda l: l + [l[1]]))
+    cfg = _preparar(tmp_path, lambda z: _reescribir_csv(z, lambda filas: filas + [filas[1]]))
     monkeypatch.setattr("bosch_calidad.pipeline.cargar_config", lambda *a, **k: cfg)
     assert main(["validar"]) == 2
 
 
 def test_registro_publico_no_publica_ids_de_pieza(tmp_path):
     import csv
+
     import duckdb
-    cfg = _preparar(tmp_path, lambda z: _reescribir_csv(z, lambda l: l + [l[1]]))   # Id duplicado
+    cfg = _preparar(tmp_path, lambda z: _reescribir_csv(z, lambda filas: filas + [filas[1]]))   # Id duplicado
     hallazgos, _ = validar(cfg)
     duplicado = _por_id(hallazgos)["UNI-train_numeric"]
     assert duplicado.ejemplo                                    # el warehouse local sí guarda el Id

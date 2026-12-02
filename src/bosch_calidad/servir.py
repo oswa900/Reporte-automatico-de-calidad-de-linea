@@ -77,7 +77,7 @@ def _control(con, tabla: str, es_pg: bool) -> tuple[int, int]:
 
 def _sentencias(sql: str) -> list[str]:
     """Separa un archivo SQL en sentencias (sin comentarios); los archivos de llaves no tienen ';' internos."""
-    limpio = "\n".join(l for l in sql.splitlines() if not l.strip().startswith("--"))
+    limpio = "\n".join(fila for fila in sql.splitlines() if not fila.strip().startswith("--"))
     return [x.strip() for x in limpio.split(";") if x.strip()]
 
 

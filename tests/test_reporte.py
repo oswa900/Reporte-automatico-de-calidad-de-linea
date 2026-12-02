@@ -10,7 +10,6 @@ from bosch_calidad.config import cargar_config
 from bosch_calidad.modelo import construir
 from bosch_calidad.pipeline import paso_ingesta, paso_transformar
 from bosch_calidad.reporte import datos as datos_mod
-from bosch_calidad.reporte import ejecutar as ejecutar_mod
 from bosch_calidad.reporte import tabla_dinamica
 from bosch_calidad.reporte.correo import ConfigCorreo, entregar, mensaje_reporte
 from bosch_calidad.reporte.datos import cargar, laney_hasta, serie_semanal
@@ -197,8 +196,8 @@ def test_resumen_agrupa_una_linea_completa():
     base = {"piezas": 1000, "fallas": 40, "ppm": 40000, "ppm_esperado": 5000, "veces_esperado": 8.0}
     alertas = [dict(base, estacion=f"L3_S{i}") for i in (39, 40, 41, 45)] + [dict(base, estacion="L2_S27")]
     lineas = resumir_alertas(alertas)
-    assert any(l.startswith("L3: 4 estaciones") for l in lineas)
-    assert any(l.startswith("L2_S27:") for l in lineas)
+    assert any(x.startswith("L3: 4 estaciones") for x in lineas)
+    assert any(x.startswith("L2_S27:") for x in lineas)
 
 
 def test_historial_de_alertas_cubre_todas_las_semanas(cfg):

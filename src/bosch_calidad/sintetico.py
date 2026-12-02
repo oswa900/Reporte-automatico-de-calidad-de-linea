@@ -64,7 +64,7 @@ def generar(destino_dir: Path, n_piezas: int = 6000, semanas: int = 8, ups: floa
     respuesta = np.zeros(n_piezas, dtype=int)
     for i in range(n_piezas):
         lineas = RUTAS[ruta_idx[i]][0]
-        visitadas = [s for l in lineas for s in LINEAS[l]]
+        visitadas = [s for linea in lineas for s in LINEAS[linea]]
         tasa = tasa_s11 if 11 in visitadas else tasa_base
         respuesta[i] = int(rng.random() < tasa)
         t_est = {s: round(inicio[i] + k * 0.05, 2) for k, s in enumerate(visitadas)}

@@ -4,6 +4,7 @@ import pyarrow.parquet as pq
 
 from bosch_calidad.ingesta import ingerir
 from bosch_calidad.transformar import transformar
+
 from conftest import escribir_zip
 
 

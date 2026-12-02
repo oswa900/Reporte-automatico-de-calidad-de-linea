@@ -27,7 +27,6 @@ import shutil
 import subprocess
 import sys
 import time
-from pathlib import Path
 
 import pyarrow.parquet as pq
 
@@ -38,8 +37,8 @@ from bosch_calidad.medicion import estado_energia, medir
 
 LECTURA = {"hilos_32": {"hilos": True, "bloque": 32}, "1hilo_8": {"hilos": False, "bloque": 8}}
 GRUPOS = {"por_bloque": 1, "25k": 25_000}
-CONFIGS = {f"{l}__{g}": {**LECTURA[l], "grupo": GRUPOS[g], "lectura": l, "grupos": g}
-           for l in LECTURA for g in GRUPOS}
+CONFIGS = {f"{lec}__{g}": {**LECTURA[lec], "grupo": GRUPOS[g], "lectura": lec, "grupos": g}
+           for lec in LECTURA for g in GRUPOS}
 ARCHIVOS = ["train_numeric", "train_date", "train_categorical"]
 
 
@@ -88,7 +87,7 @@ def main() -> int:
             print(f"[benchmark] {archivo} / {nombre} ...", flush=True)
             p = subprocess.run([sys.executable, __file__, "--una", nombre, archivo],
                                capture_output=True, text=True, encoding="utf-8", errors="replace")
-            linea = next((l for l in p.stdout.splitlines() if l.startswith("RESULTADO ")), None)
+            linea = next((x for x in p.stdout.splitlines() if x.startswith("RESULTADO ")), None)
             if p.returncode != 0 or linea is None:
                 print(p.stdout[-2000:], p.stderr[-2000:])
                 return 1

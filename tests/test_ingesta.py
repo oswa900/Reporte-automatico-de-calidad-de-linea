@@ -3,6 +3,7 @@ import pyarrow.parquet as pq
 import pytest
 
 from bosch_calidad.ingesta import ingerir, tipo_de_archivo
+
 from conftest import escribir_zip
 
 NUM = "Id,L0_S0_F0,L0_S1_F2,Response\n1,0.1,,0\n2,,-0.25,1\n3,,,0\n"

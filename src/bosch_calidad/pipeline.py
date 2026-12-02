@@ -117,6 +117,7 @@ def main(argv: list[str] | None = None) -> int:
         meds += paso_modelo(cfg)
     if args.paso == "servir":
         import os
+
         from .servir import cargar_postgres
         uri = args.pg or os.environ.get("PG_URI")
         if not uri:

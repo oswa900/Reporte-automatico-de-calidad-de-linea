@@ -59,7 +59,7 @@ def laney_hasta(serie: list[tuple[int, int, int]], semana: int) -> Laney:
         raise ValueError("Laney necesita al menos 2 semanas de historia")
     p = sum(f for _, _, f in hist) / sum(n for _, n, _ in hist)
     z = [((f / n) - p) / math.sqrt(p * (1 - p) / n) for _, n, f in hist]
-    sigma_z = sum(abs(b - a) for a, b in zip(z, z[1:])) / (len(z) - 1) / 1.128
+    sigma_z = sum(abs(b - a) for a, b in zip(z, z[1:], strict=False)) / (len(z) - 1) / 1.128
     _, n, f = hist[-1]
     sigma_i = math.sqrt(p * (1 - p) / n)
     lcs = p + 3 * sigma_i * sigma_z
@@ -239,11 +239,12 @@ def cargar(warehouse: Path, semana: int, semanas_tendencia: int = 12) -> Reporte
 
         dq = {}
         if con.execute("SELECT COUNT(*) FROM information_schema.tables WHERE table_name = 'dq_registro'").fetchone()[0]:
-            dq = dict(zip(["reglas", "errores", "advertencias", "fecha"], con.execute("""
+            fila_dq = con.execute("""
                 SELECT COUNT(*),
                        COUNT(*) FILTER (WHERE severidad = 'error' AND resultado = 'HALLAZGO'),
                        COUNT(*) FILTER (WHERE severidad = 'advertencia' AND resultado = 'HALLAZGO'),
-                       MAX(fecha_ejecucion) FROM dq_registro""").fetchone()))
+                       MAX(fecha_ejecucion) FROM dq_registro""").fetchone()
+            dq = dict(zip(["reglas", "errores", "advertencias", "fecha"], fila_dq, strict=True))
         etiqueta = con.execute("SELECT periodo FROM dim_periodo WHERE periodo_key = ?", [semana]).fetchone()[0]
     finally:
         con.close()

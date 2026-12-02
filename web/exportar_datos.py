@@ -24,12 +24,12 @@ tp = rd('tendencia_semanal.csv')
 tl = {r["periodo_key"]: r for r in rd('tendencia_laney.csv')}
 sem = []
 for r in tp:
-    l = tl[r["periodo_key"]]
+    lan = tl[r["periodo_key"]]
     sem.append({"k": int(r["periodo_key"]), "n": int(r["piezas"]), "f": int(r["fallas"]), "ppm": round(float(r["ppm"])),
                 "lcs": round(float(r["ppm_lcs"])), "lci": round(float(r["ppm_lci"])),
                 "fc": r["fuera_de_control"] == "true", "dl": r["debajo_lci"] == "true",
-                "llcs": round(float(l["ppm_lcs"])), "llci": round(float(l["ppm_lci"])),
-                "lfc": l["fuera_de_control"] == "true", "ldl": l["debajo_lci"] == "true"})
+                "llcs": round(float(lan["ppm_lcs"])), "llci": round(float(lan["ppm_lci"])),
+                "lfc": lan["fuera_de_control"] == "true", "ldl": lan["debajo_lci"] == "true"})
 sigma_z = round(float(next(iter(tl.values()))["sigma_z"]), 3)
 pbar = round(float(tp[0]["ppm_promedio"]))
 

@@ -8,6 +8,7 @@ from bosch_calidad.modelo import construir  # noqa: E402
 from bosch_calidad.pipeline import paso_ingesta, paso_transformar  # noqa: E402
 from bosch_calidad.servir import cargar_postgres  # noqa: E402
 from bosch_calidad.sintetico import generar  # noqa: E402
+
 from pg_temporal import PostgresTemporal, encontrar_bin  # noqa: E402
 
 pytestmark = pytest.mark.skipif(encontrar_bin() is None, reason="sin binarios de PostgreSQL")
@@ -61,6 +62,7 @@ def test_recargar_es_idempotente(cfg, pg_uri):
 def test_una_llave_huerfana_hace_fallar_toda_la_carga(cfg, pg_uri):
     """Las llaves se crean después del COPY, pero la integridad sigue garantizada."""
     import duckdb
+
     from bosch_calidad.servir import cargar_postgres as cargar
     con = duckdb.connect(str(cfg.warehouse))
     id_pieza, original = con.execute("SELECT id_pieza, ruta_key FROM fact_pieza ORDER BY id_pieza LIMIT 1").fetchone()

@@ -95,10 +95,11 @@ def _hoja_resumen(wb: Workbook, r: ReporteSemana) -> None:
     ws["A18"] = "Calidad de datos (última validación)"
     ws["A18"].font = CAB
     if dq:
-        ws["A19"] = "Reglas revisadas"; ws["B19"] = dq.get("reglas")
-        ws["A20"] = "Errores"; ws["B20"] = dq.get("errores")
-        ws["A21"] = "Advertencias"; ws["B21"] = dq.get("advertencias")
-        ws["A22"] = "Fecha"; ws["B22"] = str(dq.get("fecha"))
+        for fila, (nombre, valor) in enumerate([("Reglas revisadas", dq.get("reglas")), ("Errores", dq.get("errores")),
+                                                 ("Advertencias", dq.get("advertencias")),
+                                                 ("Fecha", str(dq.get("fecha")))], start=19):
+            ws.cell(row=fila, column=1, value=nombre)
+            ws.cell(row=fila, column=2, value=valor)
         ws.conditional_formatting.add("B20", CellIsRule(operator="greaterThan", formula=["0"], fill=PatternFill("solid", fgColor=ROJO_SUAVE)))
     else:
         ws["A19"] = "Sin registro de validación en el warehouse"
@@ -129,7 +130,7 @@ def _hoja_tendencia(wb: Workbook, r: ReporteSemana) -> None:
     graf.add_data(Reference(ws, min_col=4, max_col=6, min_row=1, max_row=fin), titles_from_data=True)
     graf.set_categories(Reference(ws, min_col=1, min_row=2, max_row=fin))
     colores = [AZUL, "7A8794", "7A8794"]
-    for serie, color in zip(graf.series, colores):
+    for serie, color in zip(graf.series, colores, strict=True):
         serie.graphicalProperties.line.solidFill = color
         serie.graphicalProperties.line.width = 22000 if color == AZUL else 12000
         serie.smooth = False
@@ -176,7 +177,7 @@ def _hoja_estaciones(wb: Workbook, r: ReporteSemana) -> None:
     fin = max(2, 1 + len(r.estaciones))
     ws.conditional_formatting.add(f"F2:F{fin}", DataBarRule(start_type="num", start_value=0, end_type="max", color=NARANJA))
     ws.conditional_formatting.add(f"H2:H{fin}", FormulaRule(formula=['H2="sí"'], fill=PatternFill("solid", fgColor=ROJO_SUAVE)))
-    ws.cell(row=fin + 2, column=1, value=(f"Estaciones con al menos 200 piezas en la semana. Esperadas = piezas × tasa de falla de la semana. "
+    ws.cell(row=fin + 2, column=1, value=("Estaciones con al menos 200 piezas en la semana. Esperadas = piezas × tasa de falla de la semana. "
                                           "Señal = límite inferior de Wilson al 95 % sobre la tasa de la semana.")).font = SUBTITULO
 
 

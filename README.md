@@ -1,5 +1,12 @@
 # Reporte automático de calidad de línea
 
+[![CI](https://github.com/oswa900/Reporte-automatico-de-calidad-de-linea/actions/workflows/ci.yml/badge.svg)](https://github.com/oswa900/Reporte-automatico-de-calidad-de-linea/actions/workflows/ci.yml)
+[![Página de resultados](https://github.com/oswa900/Reporte-automatico-de-calidad-de-linea/actions/workflows/pages.yml/badge.svg)](https://oswa900.github.io/Reporte-automatico-de-calidad-de-linea/)
+![Python 3.11 | 3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-green)](LICENSE)
+
+**Página de resultados interactiva:** https://oswa900.github.io/Reporte-automatico-de-calidad-de-linea/
+
 Pipeline de datos que consolida los datos reales y anonimizados de producción que
 Bosch publicó en Kaggle. Los valida, los modela en un esquema estrella y alimenta
 un dashboard de Power BI y un reporte semanal automático.
@@ -383,6 +390,24 @@ CI corre las pruebas y el pipeline completo en Linux y Windows.
   juntas en el recorrido no se pueden distinguir entre sí.
 - **Dataset estático.** La automatización semanal simula la llegada de datos
   procesando una semana por ejecución.
+
+## Desarrollo
+
+```powershell
+pip install -e ".[dev,postgres,excel]"
+python -m ruff check src tests scripts web   # lint
+python -m pytest -q                           # pruebas (las de PostgreSQL se omiten si no hay binarios)
+python web/construir.py                       # página de resultados en web/dist/
+```
+
+El CI corre lint, pruebas y el pipeline con datos sintéticos en Linux y Windows,
+con Python 3.11 y 3.12. Cada push a `main` que cambie `resultados/` o `web/`
+vuelve a publicar la página en GitHub Pages.
+
+## Licencia
+
+El código está bajo licencia [MIT](LICENSE). Los datos no forman parte del
+repositorio y se rigen por las reglas de la competencia de Kaggle.
 
 ## Datos y reglas de uso
 

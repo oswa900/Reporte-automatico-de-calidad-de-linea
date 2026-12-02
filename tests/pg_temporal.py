@@ -18,6 +18,8 @@ import tempfile
 import time
 from pathlib import Path
 
+SALTO = "\n"
+
 
 def encontrar_bin() -> Path | None:
     candidatos = []
@@ -56,15 +58,35 @@ class PostgresTemporal:
     def _exe(self, nombre: str) -> str:
         return str(self.bin / (nombre + (".exe" if os.name == "nt" else "")))
 
+    def _correr(self, args: list[str], **kw) -> None:
+        """Ejecuta un binario de PostgreSQL; si falla, el error incluye lo que dijo PostgreSQL."""
+        r = subprocess.run(args, **kw)
+        if r.returncode == 0:
+            return
+        partes = [f"{Path(args[0]).name} terminó con código {r.returncode}"]
+        for flujo in (r.stdout, r.stderr):
+            if isinstance(flujo, bytes) and flujo:
+                partes.append(flujo.decode(errors="replace")[-2000:])
+        for nombre in ("pg_ctl.log", "pg.log"):
+            if (self.dir / nombre).exists():
+                partes.append(f"--- {nombre}" + SALTO + (self.dir / nombre).read_text(errors="replace")[-2000:])
+        raise RuntimeError(SALTO.join(partes))
+
     def __enter__(self) -> str:
-        subprocess.run([self._exe("initdb"), "-D", str(self.datos), "-U", "postgres", "--auth=trust",
-                        "--encoding=UTF8", "--no-locale"], check=True, capture_output=True)
+        self._correr([self._exe("initdb"), "-D", str(self.datos), "-U", "postgres", "--auth=trust",
+                      "--encoding=UTF8", "--no-locale"], capture_output=True)
+        # El socket Unix va en la carpeta temporal: el directorio por defecto
+        # (/var/run/postgresql) no admite escritura para un usuario sin privilegios, como el
+        # de los runners de GitHub. En Windows se conecta solo por TCP.
+        opciones = f"-p {self.puerto} -c listen_addresses=127.0.0.1"
+        if os.name != "nt":
+            opciones += f" -k {self.dir}"
         # La salida de pg_ctl va a un archivo y NO a una tubería: en Windows el proceso
         # postgres hereda la tubería y subprocess esperaría para siempre a que se cierre.
         with open(self.dir / "pg_ctl.log", "wb") as salida:
-            subprocess.run([self._exe("pg_ctl"), "-D", str(self.datos), "-l", str(self.dir / "pg.log"), "-w",
-                            "-o", f"-p {self.puerto} -c listen_addresses=127.0.0.1", "start"],
-                           check=True, stdout=salida, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, timeout=120)
+            self._correr([self._exe("pg_ctl"), "-D", str(self.datos), "-l", str(self.dir / "pg.log"), "-w",
+                          "-o", opciones, "start"],
+                         stdout=salida, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, timeout=120)
         uri = f"postgresql://postgres@127.0.0.1:{self.puerto}/postgres"
         import psycopg
         for _ in range(50):

@@ -1,0 +1,5 @@
+inicio,semana,estado,segundos_total,s_actualizar,s_datos,s_excel,s_tabla_dinamica,s_pdf,s_correo,tabla_dinamica,entrega,energia,error
+2026-12-02T00:40:01,42,ok,5.69,,0.2,0.09,4.41,0.89,0.01,True,bandeja,batería 92 %,
+2026-12-02T00:41:13,42,ok,6.59,,0.18,0.12,5.49,0.75,,True,,batería 92 %,
+2026-12-02T00:45:34,1,ok,5.69,,0.31,0.09,4.37,0.85,,True,,batería 91 %,
+2026-12-02T00:46:18,1,ok,147.09,141.44,0.22,0.09,4.28,0.9,0.01,True,bandeja,batería 91 %,

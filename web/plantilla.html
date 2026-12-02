@@ -1,0 +1,1005 @@
+<title>Reporte automático de calidad de línea</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: una hoja de plano técnico. Cajetín (title block) como encabezado,
+   secciones como láminas dentro de un marco, gráficas de ingeniería de calidad. */
+:root {
+  --bg: #edf0f3;      /* papel de plano, gris acero frío */
+  --panel: #ffffff;
+  --ink: #121a22;
+  --ink-2: #4b5866;
+  --ink-3: #7a8794;
+  --rule: #d2d9e0;
+  --grid: #e7ebef;
+  --frame: #121a22;
+  --s1: #257de0;      /* serie principal */
+  --hl: #f47230;      /* resaltado: señal, fuera de control, configuración elegida */
+  --deemph: #b6c0ca;
+  --warn: #fbb315;
+  --good: #0aac23;
+  --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --sans: "Barlow", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e141a; --panel: #151d25; --ink: #e6ebf0; --ink-2: #9ba9b6; --ink-3: #6f7d8a;
+    --rule: #2b3743; --grid: #212b35; --frame: #c3ccd5;
+    --s1: #338ced; --hl: #e76624; --deemph: #4d5b69;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e141a; --panel: #151d25; --ink: #e6ebf0; --ink-2: #9ba9b6; --ink-3: #6f7d8a;
+  --rule: #2b3743; --grid: #212b35; --frame: #c3ccd5;
+  --s1: #338ced; --hl: #e76624; --deemph: #4d5b69;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--sans); font-size: 16px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+  -webkit-font-smoothing: antialiased;
+}
+.hoja { max-width: 1120px; margin: 0 auto; display: grid; gap: 28px; }
+
+/* ---------- Cajetín ---------- */
+.cajetin {
+  border: 2px solid var(--frame); background: var(--panel);
+  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+.cajetin .nombre { padding: 28px 28px 24px; border-right: 1px solid var(--frame); display: grid; gap: 14px; align-content: start; }
+.etiqueta { font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+h1 {
+  font-family: var(--display); font-weight: 700; font-size: clamp(38px, 6vw, 64px);
+  line-height: .95; letter-spacing: -.01em; margin: 0; text-wrap: balance;
+}
+.cajetin .bajada { margin: 0; color: var(--ink-2); max-width: 58ch; }
+.campos { display: grid; grid-template-columns: 1fr 1fr; }
+.campo { padding: 12px 16px; border-bottom: 1px solid var(--frame); display: grid; gap: 2px; min-width: 0; }
+.campo:nth-child(even):not(.ancho) { border-right: 1px solid var(--frame); }
+.campo:last-child { border-bottom: 0; }
+.campo b { font-family: var(--mono); font-weight: 500; font-size: 14px; overflow-wrap: anywhere; }
+.campo.ancho { grid-column: 1 / -1; border-right: 0; }
+
+/* ---------- Franja de KPIs ---------- */
+.kpis { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 2.8fr); border: 1px solid var(--rule); background: var(--panel); }
+.heroe { padding: 22px 24px; border-right: 1px solid var(--rule); display: grid; gap: 4px; align-content: center; }
+.heroe .valor { font-family: var(--sans); font-weight: 600; font-size: 64px; line-height: 1; letter-spacing: -.02em; }
+.heroe .valor small { font-size: 22px; font-weight: 500; color: var(--ink-2); letter-spacing: 0; margin-left: 6px; }
+.heroe p { margin: 6px 0 0; color: var(--ink-2); font-size: 14px; }
+.hechos { padding: 22px 28px; display: grid; gap: 12px; align-content: center; }
+.hechos p { margin: 0; font-size: 17px; line-height: 1.6; max-width: 62ch; }
+.hechos p b { font-weight: 600; }
+
+/* ---------- Láminas ---------- */
+.lamina { background: var(--panel); border: 1px solid var(--rule); padding: 26px 28px 28px; display: grid; gap: 18px; min-width: 0; }
+.lamina > header { display: grid; gap: 6px; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 30px; line-height: 1.1; margin: 0; text-wrap: balance; }
+.lamina > header p { margin: 0; color: var(--ink-2); max-width: 70ch; }
+.dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
+.nota { font-size: 13px; color: var(--ink-2); margin: 0; max-width: 80ch; }
+.nota b { color: var(--ink); font-weight: 600; }
+
+.leyenda { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); }
+.leyenda span { display: inline-flex; align-items: center; gap: 7px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.sw.linea { height: 2px; width: 18px; border-radius: 1px; }
+.sw.punto { width: 10px; height: 10px; border-radius: 50%; }
+.sw.hueco { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--deemph); background: transparent; }
+
+.grafica { width: 100%; min-width: 0; position: relative; }
+.grafica svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--ink-2); font-family: var(--mono); font-size: 11px; }
+svg .fuerte { fill: var(--ink); font-weight: 500; }
+svg .halo { paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+svg .rejilla { stroke: var(--grid); stroke-width: 1; }
+svg .eje { stroke: var(--rule); stroke-width: 1; }
+svg [tabindex] { outline: none; cursor: default; }
+svg [tabindex]:focus-visible { stroke: var(--s1); stroke-width: 2; }
+
+details { font-size: 14px; }
+summary { cursor: pointer; color: var(--ink-2); font-family: var(--mono); font-size: 13px; width: fit-content; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; transition: color .15s ease; }
+summary:hover { color: var(--ink); }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--s1); outline-offset: 3px; }
+.tabla { overflow-x: auto; margin-top: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--mono); font-weight: 500; font-size: 12px; color: var(--ink-2); }
+tbody tr { transition: background-color .15s ease; }
+tbody tr:hover { background: var(--grid); }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- Flujo del pipeline ---------- */
+.flujo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 1px solid var(--rule); }
+.capa { padding: 14px 16px 16px; border-right: 1px solid var(--rule); display: grid; gap: 6px; position: relative; min-width: 0; }
+.capa:last-child { border-right: 0; }
+.capa .t { font-family: var(--display); font-weight: 600; font-size: 22px; line-height: 1; }
+.capa .mb { font-weight: 600; font-size: 20px; }
+.capa .q { font-size: 13px; color: var(--ink-2); }
+.capa .barra { height: 8px; border-radius: 4px; background: var(--grid); overflow: hidden; }
+.capa .barra i { display: block; height: 100%; background: var(--s1); border-radius: 4px; }
+.capa .paso { font-family: var(--mono); font-size: 11px; color: var(--ink-2); }
+
+.pasos { display: grid; gap: 6px; }
+.fila-paso { display: grid; grid-template-columns: minmax(150px, 1.3fr) minmax(0, 2.4fr) 64px 76px; gap: 12px; align-items: center; font-size: 14px; }
+.fila-paso .pista { height: 14px; display: flex; align-items: center; }
+.fila-paso .pista i { display: block; height: 14px; background: var(--s1); border-radius: 0 4px 4px 0; min-width: 2px; }
+.fila-paso .n { font-variant-numeric: tabular-nums; text-align: right; font-family: var(--mono); font-size: 13px; }
+.fila-paso .cab { font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+
+/* ---------- Benchmark ---------- */
+.paneles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.panel h3 { font-family: var(--mono); font-weight: 500; font-size: 13px; margin: 0 0 4px; }
+.panel .sub { font-size: 12px; color: var(--ink-2); margin: 0 0 10px; }
+.barra-b { display: grid; gap: 3px; padding: 6px 0; cursor: default; }
+.barra-b .lab { font-size: 13px; color: var(--ink-2); display: flex; justify-content: space-between; gap: 8px; }
+.barra-b .lab span:last-child { font-family: var(--mono); font-size: 12px; color: var(--ink); white-space: nowrap; }
+.barra-b .pista { height: 12px; }
+.barra-b .pista i { display: block; height: 12px; border-radius: 0 4px 4px 0; background: var(--deemph); transform-origin: left center; transition: transform .2s ease; }
+.barra-b:hover .pista i { transform: scaleY(1.25); }
+.barra-b.elegida .pista i { background: var(--hl); }
+.barra-b.elegida .lab span:first-child { color: var(--ink); font-weight: 600; }
+.barra-b:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+
+/* ---------- Compuerta de calidad ---------- */
+.compuerta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 28px; align-items: start; }
+.sello { border: 2px solid var(--frame); padding: 18px 20px; display: grid; gap: 4px; }
+.sello .v { font-weight: 600; font-size: 52px; line-height: 1; }
+.sello .estado { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 13px; }
+.sello .estado::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--good); }
+.cats { display: grid; gap: 6px; margin-top: 10px; }
+.cat { display: grid; grid-template-columns: 1fr auto; font-size: 14px; border-top: 1px solid var(--rule); padding-top: 6px; }
+.cat span:last-child { font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 12px; padding: 2px 8px 2px 6px; border-radius: 999px; border: 1px solid var(--rule); white-space: nowrap; }
+.pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); }
+.pill.advertencia::before { background: var(--warn); }
+.pill.info::before { background: var(--ink-3); }
+td.ej { font-family: var(--mono); font-size: 12px; color: var(--ink-2); max-width: 280px; overflow-wrap: anywhere; }
+
+/* ---------- Lecciones ---------- */
+.leccion { display: grid; gap: 12px; align-content: start; }
+.leccion h3 { font-family: var(--display); font-weight: 600; font-size: 22px; margin: 0; line-height: 1.15; }
+.leccion p { margin: 0; color: var(--ink-2); font-size: 15px; }
+.mini { display: grid; gap: 8px; }
+.mini .fila { display: grid; grid-template-columns: 150px minmax(0, 1fr) 70px; gap: 10px; align-items: center; font-size: 13px; }
+.mini .fila .pista i { display: block; height: 12px; border-radius: 0 4px 4px 0; background: var(--s1); }
+.mini .fila .pista i.gris { background: var(--deemph); }
+.mini .fila .pista i.hl { background: var(--hl); }
+.mini .fila .n { font-family: var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+
+ul.limites { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 80ch; }
+footer { font-size: 13px; color: var(--ink-2); display: grid; gap: 6px; padding: 0 4px; }
+footer a { color: var(--ink); }
+
+/* ---------- Índice fijo ---------- */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.indice { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--bg); border-bottom: 1px solid var(--rule);
+  display: flex; align-items: center; gap: 4px 18px; overflow-x: auto; scrollbar-width: none; }
+.indice::-webkit-scrollbar { display: none; }
+.indice b { font-family: var(--display); font-weight: 600; font-size: 18px; white-space: nowrap; margin-right: 6px; }
+.indice a { font-size: 14px; color: var(--ink-2); text-decoration: none; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center;
+  border-bottom: 2px solid transparent; transition: color .15s ease, border-color .15s ease; }
+.indice a:hover { color: var(--ink); border-bottom-color: var(--rule); }
+.indice a.activo { color: var(--ink); border-bottom-color: var(--hl); }
+.lamina, .cajetin { scroll-margin-top: 60px; }
+
+/* ---------- Controles ---------- */
+.conmutador { display: inline-flex; border: 1px solid var(--frame); width: fit-content; }
+.conmutador button { font: 500 14px var(--sans); color: var(--ink-2); background: transparent; border: 0; padding: 0 16px; min-height: 44px; cursor: pointer;
+  transition: background-color .15s ease, color .15s ease; }
+.conmutador button + button { border-left: 1px solid var(--frame); }
+.conmutador button:hover { color: var(--ink); background: var(--grid); }
+.conmutador button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.conmutador button:focus-visible, select:focus-visible, svg [role="button"]:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.barra-control { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+.detalle { border-top: 1px solid var(--rule); padding-top: 18px; display: grid; gap: 12px; }
+.detalle label { font-family: var(--mono); font-size: 13px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+select { font: 500 15px var(--mono); color: var(--ink); background: var(--panel); border: 1px solid var(--frame); min-height: 44px; padding: 0 10px; cursor: pointer; }
+.resumen-est { margin: 0; font-size: 15px; }
+svg [role="button"] { cursor: pointer; }
+svg .sel { fill: var(--grid); }
+
+/* ---------- Tooltip ---------- */
+#tip {
+  position: fixed; z-index: 20; pointer-events: none; background: var(--panel); color: var(--ink);
+  border: 1px solid var(--frame); padding: 8px 10px; font-size: 13px; line-height: 1.4;
+  box-shadow: 0 6px 18px rgba(0,0,0,.14); max-width: 260px;
+}
+#tip b { font-family: var(--mono); font-weight: 500; }
+#tip .r { display: flex; justify-content: space-between; gap: 16px; font-variant-numeric: tabular-nums; }
+#tip .r span:first-child { color: var(--ink-2); }
+
+@media (max-width: 860px) {
+  .cajetin, .kpis, .dos, .compuerta { grid-template-columns: minmax(0, 1fr); }
+  .cajetin .nombre { border-right: 0; border-bottom: 1px solid var(--frame); }
+  .heroe { border-right: 0; border-bottom: 1px solid var(--rule); }
+  .paneles { grid-template-columns: minmax(0, 1fr); }
+  .flujo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .capa:nth-child(2) { border-right: 0; }
+  .capa:nth-child(-n+2) { border-bottom: 1px solid var(--rule); }
+}
+@media (max-width: 560px) {
+  .lamina { padding: 20px 16px 22px; }
+  .hechos { padding: 18px 16px; }
+  .fila-paso { grid-template-columns: minmax(0, 1fr) 56px 66px; }
+  .fila-paso .pista { display: none; }
+  .mini .fila { grid-template-columns: 110px minmax(0, 1fr) 62px; }
+  .heroe .valor { font-size: 52px; }
+}
+/* Una sola entrada al cargar: el cajetín y la cifra principal. Visibles en reposo. */
+@keyframes entra { from { transform: translateY(8px); opacity: .35; } to { transform: none; opacity: 1; } }
+.cajetin, .kpis { animation: entra .5s cubic-bezier(.2,.7,.2,1) both; }
+.kpis { animation-delay: .08s; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="hoja">
+
+  <nav class="indice" aria-label="Secciones">
+    <b>Calidad de línea</b>
+    <a href="#pareto">Pareto</a>
+    <a href="#estaciones">Estaciones</a>
+    <a href="#tendencia">Tendencia</a>
+    <a href="#tiempos">Tiempos</a>
+    <a href="#reporte">Reporte</a>
+    <a href="#pipeline">Pipeline</a>
+    <a href="#benchmark">RAM</a>
+    <a href="#validacion">Validación</a>
+    <a href="#limites">Limitaciones</a>
+  </nav>
+
+  <section class="cajetin" aria-label="Datos del proyecto">
+    <div class="nombre">
+      <span class="etiqueta">Proyecto de portafolio · Digitalización en calidad</span>
+      <h1>Reporte automático de calidad de línea</h1>
+      <p class="bajada">Pipeline en Python que consolida los datos públicos de producción que Bosch liberó en Kaggle,
+        los valida con 35 reglas y calcula PPM, Pareto por ruta y carta de control por semana.</p>
+    </div>
+    <div class="campos">
+      <div class="campo ancho"><span class="etiqueta">Dataset</span><b>Bosch Production Line Performance (Kaggle)</b></div>
+      <div class="campo"><span class="etiqueta">Líneas y estaciones</span><b>4 líneas, 52 estaciones</b></div>
+      <div class="campo"><span class="etiqueta">Columnas crudas</span><b>4,268</b></div>
+      <div class="campo"><span class="etiqueta">Ejecución</span><b>1 dic 2026</b></div>
+      <div class="campo"><span class="etiqueta">Revisión</span><b>MVP, fases 1 y 2</b></div>
+      <div class="campo ancho"><span class="etiqueta">Herramientas</span><b>Python, pyarrow, DuckDB, Parquet, pytest, GitHub Actions</b></div>
+    </div>
+  </section>
+
+  <section class="kpis" aria-label="KPIs globales">
+    <div class="heroe">
+      <span class="etiqueta">Partes por millón con falla en la inspección final</span>
+      <div class="valor"><span id="k-ppm"></span><small>PPM</small></div>
+    </div>
+    <div class="hechos"><p id="k-hechos"></p></div>
+  </section>
+
+  <section class="lamina" id="pareto">
+    <header>
+      <h2>Dos rutas concentran el 84 % de las fallas</h2>
+      <p>Pareto por ruta de producción. La ruta es la secuencia de líneas por la que pasó cada pieza, y cada
+        pieza tiene una sola, así que las fallas por ruta suman el total.</p>
+    </header>
+    <div class="leyenda">
+      <span><i class="sw" style="background:var(--s1)"></i>Clase A: rutas hasta el 80 %</span>
+      <span><i class="sw" style="background:var(--deemph)"></i>Clase B/C</span>
+      <span><i class="sw linea" style="background:var(--hl)"></i>% acumulado</span>
+    </div>
+    <div class="grafica" id="g-pareto"></div>
+    <details><summary>Ver tabla</summary><div class="tabla" id="t-pareto"></div></details>
+  </section>
+
+  <section class="lamina" id="estaciones">
+    <header>
+      <h2>La estación L3_S32 falla 7.8 veces más que el promedio</h2>
+      <p>La falla se detecta en la inspección final. Contar fallas por estación solo mide volumen, así que cada
+        estación se compara contra la tasa global. Hay señal cuando su intervalo de Wilson al 95 % queda
+        completo arriba de esa tasa.</p>
+    </header>
+    <div class="leyenda">
+      <span><i class="sw punto" style="background:var(--hl)"></i>Con señal estadística</span>
+      <span><i class="sw hueco"></i>Sin señal</span>
+      <span><i class="sw linea" style="background:var(--ink-2)"></i>Intervalo de confianza 95 %</span>
+    </div>
+    <div class="grafica" id="g-forest"></div>
+    <p class="nota" id="n-forest"></p>
+    <div class="detalle" id="detalle">
+      <label for="sel-estacion">PPM semanal de la estación
+        <select id="sel-estacion"></select>
+      </label>
+      <p class="resumen-est" id="resumen-est"></p>
+      <div class="leyenda">
+        <span><i class="sw linea" style="background:var(--s1)"></i>Estación seleccionada</span>
+        <span><i class="sw linea" style="background:var(--deemph)"></i>Toda la planta</span>
+      </div>
+      <div class="grafica" id="g-detalle"></div>
+      <p class="nota">Toca una fila del diagrama o elige en la lista. Se omiten las semanas en que la estación procesó menos de 200 piezas.</p>
+    </div>
+    <details><summary>Ver tabla de las 52 estaciones</summary><div class="tabla" id="t-forest"></div></details>
+  </section>
+
+  <section class="lamina" id="tendencia">
+    <header>
+      <h2 id="h-carta"></h2>
+      <p>PPM semanal con límites de control. Las fechas del dataset están anonimizadas: cada semana es un periodo de 16.79
+        unidades, estimado con la autocorrelación del volumen de producción. La comunidad de Kaggle propuso 16.8.</p>
+    </header>
+    <div class="barra-control">
+      <div class="conmutador" role="group" aria-label="Tipo de carta">
+        <button type="button" id="b-laney" aria-pressed="true">Carta p′ de Laney</button>
+        <button type="button" id="b-p" aria-pressed="false">Carta p clásica</button>
+      </div>
+    </div>
+    <div class="leyenda">
+      <span><i class="sw linea" style="background:var(--s1)"></i>PPM semanal</span>
+      <span><i class="sw linea" style="background:var(--ink-3)"></i>Límites de control (LCS y LCI)</span>
+      <span><i class="sw linea" style="background:var(--ink)"></i>Promedio p̄</span>
+      <span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 L11 6 L6 11 L1 6 Z" fill="var(--hl)"/></svg>Semana fuera de control (rombo)</span>
+    </div>
+    <div class="grafica" id="g-carta"></div>
+    <p class="nota" id="n-carta"></p>
+    <details><summary>Ver tabla semanal</summary><div class="tabla" id="t-carta"></div></details>
+  </section>
+
+  <section class="lamina" id="tiempos">
+    <header>
+      <h2 id="h-tiempos"></h2>
+      <p id="p-tiempos"></p>
+    </header>
+    <div class="dos">
+      <div class="grafica" style="display:grid;gap:12px;align-content:start">
+        <h3 class="etiqueta" style="margin:0;font-weight:500">Lead time por pieza, de la primera a la última estación</h3>
+        <div class="leyenda">
+          <span><i class="sw" style="background:var(--s1);opacity:.35"></i>Caja: percentiles 25 a 75</span>
+          <span><i class="sw linea" style="background:var(--ink)"></i>Mediana</span>
+          <span><i class="sw linea" style="background:var(--ink-3)"></i>Hasta el percentil 90</span>
+        </div>
+        <div id="g-lead"></div>
+      </div>
+      <div class="grafica" style="display:grid;gap:12px;align-content:start">
+        <h3 class="etiqueta" style="margin:0;font-weight:500">Mediana hasta la siguiente estación, 8 estaciones más lentas</h3>
+        <div class="leyenda">
+          <span><i class="sw hueco"></i>Piezas sin falla</span>
+          <span><i class="sw punto" style="background:var(--hl)"></i>Piezas con falla</span>
+        </div>
+        <div id="g-dumbbell"></div>
+      </div>
+    </div>
+    <p class="nota" id="n-tiempos"></p>
+    <details><summary>Ver tabla de tiempos por estación</summary><div class="tabla" id="t-tiempos"></div></details>
+  </section>
+
+  <section class="lamina" id="reporte">
+    <header>
+      <h2>Reporte semanal en Excel y PDF en 6 segundos</h2>
+      <p id="p-reporte"></p>
+    </header>
+    <div class="dos">
+      <figure style="margin:0;display:grid;gap:8px;min-width:0">
+        <img id="img-reporte" alt="Página 1 del PDF del reporte semanal de la semana 42: KPIs, tendencia de 12 semanas con límites de Laney y fallas por ruta" style="width:100%;border:1px solid var(--rule);background:#fff">
+      </figure>
+      <div style="display:grid;gap:14px;align-content:start;min-width:0">
+        <h3 class="etiqueta" style="margin:0;font-weight:500">Alerta temprana por estación, alertas por semana</h3>
+        <div class="leyenda">
+          <span><i class="sw" style="background:var(--deemph)"></i>Sin ajuste por la planta</span>
+          <span><i class="sw" style="background:var(--hl)"></i>Con ajuste por la planta</span>
+        </div>
+        <div class="grafica" id="g-alertas"></div>
+        <p class="nota" id="n-alertas"></p>
+      </div>
+    </div>
+    <details><summary>Ver tabla de alertas por semana</summary><div class="tabla" id="t-alertas"></div></details>
+  </section>
+
+  <section class="lamina" id="pipeline">
+    <header>
+      <h2>Pipeline de cuatro capas en 5.8 minutos</h2>
+      <p>Los CSV se leen por bloques dentro del zip, sin descomprimirlos a disco. Cada capa se guarda en Parquet
+        y DuckDB arma el esquema estrella con un tope de 3 GB de memoria.</p>
+    </header>
+    <div class="flujo" id="flujo"></div>
+    <div class="pasos" id="pasos"></div>
+    <p class="nota">Laptop con Windows 11, 14 hilos y 15.5 GB de RAM, conectada a la corriente. En todos los pasos el
+      tiempo de CPU es igual o mayor al de reloj, señal de que el proceso no estuvo en pausa.</p>
+  </section>
+
+  <section class="lamina" id="benchmark">
+    <header>
+      <h2>Leer sin hilos en bloques de 8 MB usa entre 4.2 y 4.8 veces menos RAM</h2>
+      <p>Experimento 2×2 sobre la ingesta: forma de leer el CSV y tamaño de los grupos de filas en Parquet.
+        Cada configuración corrió en un proceso nuevo. La barra es el pico de RAM y el texto suma el tiempo.</p>
+    </header>
+    <div class="leyenda">
+      <span><i class="sw" style="background:var(--hl)"></i>Configuración elegida</span>
+      <span><i class="sw" style="background:var(--deemph)"></i>Otras configuraciones</span>
+    </div>
+    <div class="paneles" id="paneles"></div>
+    <p class="nota"><b>Por qué agrupar.</b> Con un grupo de Parquet por cada bloque de 8 MB, el archivo categórico quedó con
+      320 grupos, 685,120 fragmentos de columna y 56 MB de metadatos. Eso volvió más lentas la escritura y la relectura.
+      Agrupar 25,000 filas lo resolvió. † Mediana de 3 repeticiones.</p>
+  </section>
+
+  <section class="lamina" id="validacion">
+    <header>
+      <h2>Compuerta de calidad con 35 reglas</h2>
+      <p>Si falla una regla de severidad error, el pipeline termina con código 2 y no publica nada. Las pruebas
+        corrompen datos a propósito para comprobar que la compuerta los detiene.</p>
+    </header>
+    <div class="compuerta">
+      <div>
+        <div class="sello">
+          <span class="estado">Compuerta abierta</span>
+          <div class="v" id="v-errores"></div>
+          <span class="etiqueta" id="v-reglas"></span>
+        </div>
+        <div class="cats" id="cats"></div>
+      </div>
+      <div class="tabla" style="margin-top:0" id="t-dq"></div>
+    </div>
+  </section>
+
+  <section class="lamina" id="lecciones">
+    <header>
+      <h2>Condiciones de medición en una laptop</h2>
+    </header>
+    <div class="dos">
+      <div class="leccion">
+        <h3>El tiempo de CPU delata las pausas</h3>
+        <p>Una ingesta del archivo de fechas tardó 700 s de reloj, pero solo usó 85.5 s de CPU, lo mismo que las demás.
+          Algo ajeno detuvo el proceso. Repetida tres veces, tardó entre 75 y 83 s. Ahora el pipeline guarda la
+          proporción CPU/reloj y avisa cuando un paso estuvo en pausa.</p>
+        <div class="mini" id="m-pausa"></div>
+      </div>
+      <div class="leccion">
+        <h3>La batería cambia los resultados</h3>
+        <p>En batería, Windows baja la frecuencia del CPU. La misma ingesta tardó 501 s con batería confirmada y 55.2 s
+          conectada. Esa ejecución no registraba CPU, así que no se separa cuánto fue frecuencia y cuánto pausa.
+          Ahora cada medición guarda el estado de energía y el benchmark no corre sin cargador.</p>
+        <div class="mini" id="m-bateria"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lamina" id="limites">
+    <header>
+      <h2>Limitaciones de los datos</h2>
+    </header>
+    <ul class="limites">
+      <li><b>Semanas aproximadas.</b> Son periodos de igual duración estimados, no semanas de calendario. El ciclo es débil:
+        autocorrelación de 0.25 con umbral mínimo de 0.20.</li>
+      <li><b>Solo asociación.</b> El dataset registra únicamente la inspección final. Una estación con exceso de fallas
+        es el primer lugar a investigar; la causa necesita otra evidencia.</li>
+      <li><b>Estaciones que siempre van juntas.</b> Si dos estaciones aparecen siempre en el mismo recorrido, tienen la misma
+        tasa y el método no puede separarlas.</li>
+      <li><b>Horas aproximadas.</b> Los tiempos se miden en unidades del dataset. La conversión a horas usa la semana
+        estimada, así que hereda su incertidumbre.</li>
+      <li><b>Semanas en los bordes.</b> Las primeras y últimas semanas tienen pocas piezas y se omiten de las cartas.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>Datos: <a href="https://www.kaggle.com/competitions/bosch-production-line-performance" target="_blank" rel="noopener">Bosch Production Line Performance</a>,
+      sujetos a las reglas de esa competencia. Se publican solo resultados agregados, sin filas individuales de pieza.</span>
+    <span>Proyecto independiente de portafolio, sin afiliación con Bosch.</span>
+  </footer>
+</div>
+
+<div id="tip" hidden></div>
+
+<script>
+/*__DATOS__*/
+</script>
+<script>
+(function () {
+  const D = window.DATOS;
+  const NS = "http://www.w3.org/2000/svg";
+  const fmt = (n, d = 0) => Number(n).toLocaleString("es-MX", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, attrs = {}, parent) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const txt = (parent, x, y, s, attrs = {}) => { const t = el("text", { x, y, ...attrs }, parent); t.textContent = s; return t; };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // ---------- tooltip ----------
+  const tip = $("#tip");
+  function mostrar(html, x, y) {
+    tip.innerHTML = html; tip.hidden = false;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let left = x + 14, top = y + 14;
+    if (left + w > window.innerWidth - 8) left = x - w - 14;
+    if (top + h > window.innerHeight - 8) top = y - h - 14;
+    tip.style.left = Math.max(8, left) + "px"; tip.style.top = Math.max(8, top) + "px";
+  }
+  const ocultar = () => { tip.hidden = true; };
+  const filas = (pares) => pares.map(([a, b]) => `<div class="r"><span>${a}</span><span>${b}</span></div>`).join("");
+  function hover(target, htmlFn) {
+    target.addEventListener("mousemove", (e) => mostrar(htmlFn(e), e.clientX, e.clientY));
+    target.addEventListener("mouseleave", ocultar);
+    target.addEventListener("focus", () => { const r = target.getBoundingClientRect(); mostrar(htmlFn(null), r.right, r.top); });
+    target.addEventListener("blur", ocultar);
+  }
+  function tabla(cont, cab, rows, numericas = []) {
+    const t = document.createElement("table");
+    t.innerHTML = "<thead><tr>" + cab.map((c, i) => `<th class="${numericas.includes(i) ? "n" : ""}">${c}</th>`).join("") + "</tr></thead>" +
+      "<tbody>" + rows.map((r) => "<tr>" + r.map((c, i) => `<td class="${numericas.includes(i) ? "n" : ""}">${c}</td>`).join("") + "</tr>").join("") + "</tbody>";
+    cont.replaceChildren(t);
+  }
+
+  // ---------- cabecera y KPIs ----------
+  const K = D.kpi;
+  const totalPipeline = D.pasos.reduce((a, p) => a + p.s, 0);
+  $("#k-ppm").textContent = fmt(K.ppm);
+  const errores = D.dq.filter((r) => r.sev === "error" && r.res === "HALLAZGO").length;
+  const fueraCtrl = D.semanas.filter((s) => s.fc).length;
+  const senal = D.estaciones.filter((e) => e.s).length;
+  $("#k-hechos").innerHTML = `De <b>${fmt(K.piezas)} piezas</b>, ${fmt(K.fallas)} fallaron la inspección final, el ${fmt(K.pct, 3)} %. ` +
+    `Agrupadas en ${fmt(D.semanas.length)} semanas estimadas, ${senal} de ${D.estaciones.length} estaciones muestran una tasa de falla ` +
+    `significativamente mayor a la global y ${D.semanas.filter((s) => s.lfc).length} semanas quedan fuera de control en la carta p′ de Laney. ` +
+    `El pipeline completo tarda ${fmt(totalPipeline / 60, 1)} minutos y pasa sus ${D.dq.length} reglas de calidad con ${errores} errores.`;
+
+  // ---------- Pareto ----------
+  function pareto() {
+    const cont = $("#g-pareto");
+    const W = Math.max(320, cont.clientWidth), H = 320;
+    const m = { l: 44, r: 12, t: 22, b: W < 560 ? 70 : 48 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const top = D.pareto.filter((r) => r.ruta !== "Sin ruta").slice(0, 5);
+    const resto = D.pareto.filter((r) => !top.includes(r));
+    const total = D.pareto.reduce((a, r) => a + r.fallas, 0);
+    const items = top.map((r) => ({ ...r, clase: r.acum - r.pct < 80 ? "A" : "B/C" }));
+    const rf = resto.reduce((a, r) => a + r.fallas, 0), rn = resto.reduce((a, r) => a + r.piezas, 0);
+    items.push({ ruta: `Resto (${resto.length})`, piezas: rn, fallas: rf, ppm: Math.round(1e6 * rf / rn), pct: 100 * rf / total, acum: 100, clase: "B/C", detalle: resto.map((r) => r.ruta).join(", ") });
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Pareto de fallas por ruta" });
+    const y = (v) => m.t + ph - (v / 100) * ph;
+    for (let v = 0; v <= 100; v += 20) {
+      el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: v === 0 ? "eje" : "rejilla" }, svg);
+      txt(svg, m.l - 8, y(v) + 4, v + " %", { "text-anchor": "end" });
+    }
+    el("line", { x1: m.l, x2: W - m.r, y1: y(80), y2: y(80), stroke: "var(--ink-3)", "stroke-width": 1 }, svg);
+    txt(svg, W - m.r, y(80) - 6, "80 %", { "text-anchor": "end", class: "halo" });
+    const band = pw / items.length, bw = Math.min(24, band * 0.45);
+    const cx = (i) => m.l + band * i + band / 2;
+    items.forEach((r, i) => {
+      const x = cx(i) - bw / 2, y0 = y(0), y1 = y(r.pct), h = y0 - y1, rr = Math.min(4, h);
+      el("path", { d: `M${x},${y0} V${y1 + rr} Q${x},${y1} ${x + rr},${y1} H${x + bw - rr} Q${x + bw},${y1} ${x + bw},${y1 + rr} V${y0} Z`, fill: r.clase === "A" ? "var(--s1)" : "var(--deemph)" }, svg);
+      if (r.clase === "A") txt(svg, cx(i) + bw / 2 + 5, y1 + 14, fmt(r.pct, 1) + " %", { class: "fuerte halo" });
+      const lx = txt(svg, cx(i), H - m.b + 18, r.ruta, { "text-anchor": W < 560 ? "end" : "middle" });
+      if (W < 560) lx.setAttribute("transform", `rotate(-35 ${cx(i)} ${H - m.b + 18})`);
+    });
+    const pts = items.map((r, i) => [cx(i), y(r.acum)]);
+    el("polyline", { points: pts.map((p) => p.join(",")).join(" "), fill: "none", stroke: "var(--hl)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    pts.forEach(([px, py]) => el("circle", { cx: px, cy: py, r: 4, fill: "var(--hl)", stroke: "var(--panel)", "stroke-width": 2 }, svg));
+    txt(svg, pts[1][0] + 10, pts[1][1] + 16, fmt(items[1].acum, 1) + " % acumulado", { class: "fuerte halo" });
+    items.forEach((r, i) => {
+      const hit = el("rect", { x: m.l + band * i, y: m.t, width: band, height: ph, fill: "transparent", tabindex: 0 }, svg);
+      hover(hit, () => `<b>${esc(r.ruta)}</b>` + (r.detalle ? `<div style="color:var(--ink-2);font-size:12px">${esc(r.detalle)}</div>` : "") +
+        filas([["Piezas", fmt(r.piezas)], ["Fallas", fmt(r.fallas)], ["PPM", fmt(r.ppm)], ["% de fallas", fmt(r.pct, 1) + " %"], ["Acumulado", fmt(r.acum, 1) + " %"]]));
+    });
+    cont.replaceChildren(svg);
+  }
+  tabla($("#t-pareto"), ["Ruta", "Piezas", "Fallas", "PPM", "% fallas", "% acumulado"],
+    D.pareto.map((r) => [esc(r.ruta), fmt(r.piezas), fmt(r.fallas), fmt(r.ppm), fmt(r.pct, 2) + " %", fmt(r.acum, 2) + " %"]), [1, 2, 3, 4, 5]);
+
+  // ---------- Forest plot por estación ----------
+  const GLOBAL = 1e6 * K.fallas / K.piezas;
+  let estSel = D.estaciones.find((e) => e.s && e.n >= 1000).k;
+  function forest() {
+    const cont = $("#g-forest");
+    const W = Math.max(340, cont.clientWidth);
+    const conVol = D.estaciones.filter((e) => e.n >= 1000).sort((a, b) => b.lift - a.lift);
+    const filasF = conVol.slice(0, 12);
+    const angosto = W < 600;
+    const m = { l: 74, r: angosto ? 12 : 170, t: 30, b: 34 };
+    const rowH = 26, H = m.t + filasF.length * rowH + m.b;
+    const pw = W - m.l - m.r;
+    const lmin = Math.log2(0.5), lmax = Math.log2(10);
+    const x = (v) => m.l + ((Math.log2(Math.max(0.5, Math.min(10, v))) - lmin) / (lmax - lmin)) * pw;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": "Veces la tasa global por estación, con intervalo de confianza. Cada fila abre el detalle semanal." });
+    filasF.forEach((e, i) => { if (e.k === estSel) el("rect", { x: 0, y: m.t + i * rowH, width: W, height: rowH, class: "sel" }, svg); });
+    [0.5, 1, 2, 4, 8].forEach((v) => {
+      el("line", { x1: x(v), x2: x(v), y1: m.t - 6, y2: H - m.b, class: "rejilla" }, svg);
+      txt(svg, x(v), H - m.b + 18, (v === 0.5 ? "0.5" : v) + "×", { "text-anchor": "middle" });
+    });
+    el("line", { x1: x(1), x2: x(1), y1: m.t - 6, y2: H - m.b, stroke: "var(--ink-2)", "stroke-width": 1 }, svg);
+    txt(svg, x(1) + 6, m.t - 12, `tasa global · ${fmt(GLOBAL)} PPM`, { class: "halo" });
+    if (!angosto) {
+      txt(svg, W - m.r + 82, m.t - 12, "PPM", { "text-anchor": "end" });
+      txt(svg, W - 4, m.t - 12, "Piezas", { "text-anchor": "end" });
+    }
+    filasF.forEach((e, i) => {
+      const cy = m.t + i * rowH + rowH / 2;
+      txt(svg, m.l - 10, cy + 4, e.e, { "text-anchor": "end", class: e.s || e.k === estSel ? "fuerte" : "" });
+      el("line", { x1: x(e.lo / GLOBAL), x2: x(e.hi / GLOBAL), y1: cy, y2: cy, stroke: e.s ? "var(--ink-2)" : "var(--deemph)", "stroke-width": 2, "stroke-linecap": "round" }, svg);
+      el("circle", { cx: x(e.lift), cy, r: 5, fill: e.s ? "var(--hl)" : "var(--panel)", stroke: e.s ? "var(--panel)" : "var(--deemph)", "stroke-width": 2 }, svg);
+      if (i === 0) txt(svg, x(e.lift) - 10, cy - 9, fmt(e.lift, 1) + "×", { "text-anchor": "end", class: "fuerte halo" });
+      if (!angosto) {
+        txt(svg, W - m.r + 82, cy + 4, fmt(e.ppm), { "text-anchor": "end", class: "fuerte" });
+        txt(svg, W - 4, cy + 4, fmt(e.n), { "text-anchor": "end" });
+      }
+      const hit = el("rect", { x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: "transparent", tabindex: 0, role: "button",
+        "aria-label": `${e.e}: ${fmt(e.lift, 2)} veces la tasa global. Ver su PPM semanal.` }, svg);
+      hover(hit, () => `<b>${e.e}</b>` + filas([["Piezas", fmt(e.n)], ["Fallas", fmt(e.f)], ["PPM", fmt(e.ppm)], ["Veces la tasa global", fmt(e.lift, 2) + "×"],
+        ["IC 95 %", `${fmt(e.lo)} a ${fmt(e.hi)} PPM`], ["Fallas en exceso", fmt(e.exc, 0)], ["Señal", e.s ? "sí" : "no"]]) +
+        `<div style="color:var(--ink-2);font-size:12px;margin-top:4px">Clic para ver su PPM semanal</div>`);
+      const elegir = () => { seleccionar(e.k); };
+      hit.addEventListener("click", elegir);
+      hit.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); elegir(); } });
+    });
+    cont.replaceChildren(svg);
+    const resto = conVol.slice(12);
+    const pocas = D.estaciones.filter((e) => e.n < 1000);
+    $("#n-forest").innerHTML = `Se muestran las 12 estaciones con mayor tasa relativa entre las ${conVol.length} que procesaron al menos 1,000 piezas. ` +
+      `Las otras ${resto.length} están entre ${fmt(Math.min(...resto.map((e) => e.lift)), 2)}× y ${fmt(Math.max(...resto.map((e) => e.lift)), 2)}× la tasa global. ` +
+      `${pocas.length} estaciones (${pocas.map((e) => e.e + " con " + fmt(e.n)).join(" y ")} piezas) se excluyen por volumen insuficiente.`;
+  }
+  tabla($("#t-forest"), ["Estación", "Piezas", "Fallas", "PPM", "Veces la global", "IC 95 % (PPM)", "Exceso", "Señal"],
+    D.estaciones.map((e) => [e.e, fmt(e.n), fmt(e.f), fmt(e.ppm), fmt(e.lift, 2) + "×", `${fmt(e.lo)} a ${fmt(e.hi)}`, fmt(e.exc, 1), e.s ? "sí" : "no"]), [1, 2, 3, 4, 5, 6]);
+
+  // ---------- Detalle semanal de una estación ----------
+  const MIN_EST_SEMANA = 200;
+  const selEst = $("#sel-estacion");
+  D.estaciones.filter((e) => e.n >= 1000).sort((a, b) => b.lift - a.lift).forEach((e) => {
+    const o = document.createElement("option"); o.value = e.k; o.textContent = `${e.e} · ${fmt(e.lift, 2)}×`; selEst.appendChild(o);
+  });
+  selEst.addEventListener("change", () => seleccionar(Number(selEst.value)));
+  function seleccionar(k) {
+    estSel = k; selEst.value = String(k);
+    forest(); detalle();
+  }
+  function detalle() {
+    const e = D.estaciones.find((x) => x.k === estSel);
+    $("#resumen-est").innerHTML = `<b>${e.e}</b>: ${fmt(e.n)} piezas, ${fmt(e.f)} fallas, ${fmt(e.ppm)} PPM, ${fmt(e.lift, 2)} veces la tasa global` +
+      (e.s ? ". Tiene señal estadística." : ". Sin señal estadística.");
+    const serie = (D.est_semana[String(estSel)] || []).filter(([, n]) => n >= MIN_EST_SEMANA).map(([k, n, f]) => ({ k, n, f, ppm: 1e6 * f / n }));
+    const planta = D.semanas.filter((s) => s.n >= 1000);
+    const cont = $("#g-detalle");
+    const W = Math.max(320, cont.clientWidth), H = 240;
+    const m = { l: 54, r: 14, t: 14, b: 30 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const kmax = Math.max(...D.semanas.map((s) => s.k));
+    const vmax = Math.max(...serie.map((s) => s.ppm), ...planta.map((s) => s.ppm), 1);
+    const paso = vmax > 60000 ? 20000 : vmax > 25000 ? 10000 : 5000;
+    const ymax = Math.ceil(vmax / paso) * paso;
+    const x = (k) => m.l + ((k - 1) / (kmax - 1)) * pw;
+    const y = (v) => m.t + ph - (v / ymax) * ph;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `PPM semanal de ${e.e} contra toda la planta` });
+    for (let v = 0; v <= ymax; v += paso) {
+      el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: v === 0 ? "eje" : "rejilla" }, svg);
+      txt(svg, m.l - 8, y(v) + 4, v >= 10000 ? fmt(v / 1000) + "K" : fmt(v), { "text-anchor": "end" });
+    }
+    [1, 20, 40, 60, 80, 100].forEach((k) => txt(svg, x(k), H - m.b + 18, "Sem " + k, { "text-anchor": "middle" }));
+    const camino = (pts) => { let d = "", prev = null; pts.forEach((s) => { d += (prev === s.k - 1 ? "L" : "M") + x(s.k) + "," + y(s.ppm); prev = s.k; }); return d; };
+    el("path", { d: camino(planta), fill: "none", stroke: "var(--deemph)", "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+    el("path", { d: camino(serie), fill: "none", stroke: "var(--s1)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    if (serie.length === 1) el("circle", { cx: x(serie[0].k), cy: y(serie[0].ppm), r: 4, fill: "var(--s1)" }, svg);
+    const cruz = el("line", { y1: m.t, y2: m.t + ph, stroke: "var(--ink-3)", "stroke-width": 1, visibility: "hidden" }, svg);
+    const hit = el("rect", { x: m.l, y: m.t, width: pw, height: ph, fill: "transparent" }, svg);
+    hit.addEventListener("mousemove", (ev) => {
+      const r = svg.getBoundingClientRect();
+      const k = Math.round(1 + ((((ev.clientX - r.left) / r.width) * W - m.l) / pw) * (kmax - 1));
+      const s = serie.find((z) => z.k === k), pl = planta.find((z) => z.k === k);
+      cruz.setAttribute("x1", x(k)); cruz.setAttribute("x2", x(k)); cruz.setAttribute("visibility", "visible");
+      mostrar(`<b>Semana ${k}</b>` + filas([[e.e, s ? `${fmt(s.ppm)} PPM · ${fmt(s.n)} piezas` : "sin datos suficientes"], ["Planta", pl ? fmt(pl.ppm) + " PPM" : "sin datos"]]), ev.clientX, ev.clientY);
+    });
+    hit.addEventListener("mouseleave", () => { ocultar(); cruz.setAttribute("visibility", "hidden"); });
+    cont.replaceChildren(svg);
+  }
+
+  // ---------- Carta p y carta p' de Laney ----------
+  const MIN_SEMANA = 1000;
+  const semVal = D.semanas.filter((s) => s.n >= MIN_SEMANA);
+  const semFuera = D.semanas.filter((s) => s.n < MIN_SEMANA);
+  let modo = "laney";
+  const lim = (s) => modo === "laney" ? { lcs: s.llcs, lci: s.llci, fc: s.lfc, dl: s.ldl } : { lcs: s.lcs, lci: s.lci, fc: s.fc, dl: s.dl };
+  function textosCarta() {
+    const arriba = D.semanas.filter((s) => lim(s).fc).length, abajo = D.semanas.filter((s) => lim(s).dl).length;
+    $("#h-carta").textContent = modo === "laney"
+      ? `Con la carta p′ de Laney, ${arriba} de ${D.semanas.length} semanas quedan fuera de control`
+      : `Con la carta p clásica, ${arriba} de ${D.semanas.length} semanas superan el límite superior`;
+    $("#n-carta").innerHTML = modo === "laney"
+      ? `<b>Lectura.</b> La variación real entre semanas es ${fmt(D.sigma_z, 2)} veces la que supone la carta p clásica (sigma_z = ${fmt(D.sigma_z, 2)}). ` +
+        `Laney ensancha los límites en esa proporción: quedan ${arriba} semanas arriba del límite superior y ${abajo} debajo del inferior. Esas ${arriba} son las que vale la pena investigar. ` +
+        `Se omiten ${semFuera.length} semanas con menos de ${fmt(MIN_SEMANA)} piezas, en los bordes del dataset.`
+      : `<b>Lectura.</b> La carta p clásica supone que toda la variación entre semanas es binomial. Con miles de piezas por semana sus límites son muy estrechos: ` +
+        `marca ${arriba} semanas arriba del límite superior y ${abajo} debajo del inferior. Compárala con la carta p′ de Laney. ` +
+        `Se omiten ${semFuera.length} semanas con menos de ${fmt(MIN_SEMANA)} piezas.`;
+    $("#b-laney").setAttribute("aria-pressed", String(modo === "laney"));
+    $("#b-p").setAttribute("aria-pressed", String(modo === "p"));
+  }
+  $("#b-laney").addEventListener("click", () => { modo = "laney"; textosCarta(); carta(); });
+  $("#b-p").addEventListener("click", () => { modo = "p"; textosCarta(); carta(); });
+  textosCarta();
+  function carta() {
+    const cont = $("#g-carta");
+    const W = Math.max(320, cont.clientWidth), H = 300;
+    const m = { l: 54, r: 14, t: 16, b: 34 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const kmax = Math.max(...D.semanas.map((s) => s.k));
+    const vmax = Math.max(...semVal.map((s) => Math.max(s.ppm, s.llcs, s.lcs)));
+    const ymax = Math.ceil(vmax / 5000) * 5000;
+    const x = (k) => m.l + ((k - 1) / (kmax - 1)) * pw;
+    const y = (v) => m.t + ph - (v / ymax) * ph;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": modo === "laney" ? "Carta p prima de Laney del PPM semanal" : "Carta p del PPM semanal" });
+    for (let v = 0; v <= ymax; v += 5000) {
+      el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: v === 0 ? "eje" : "rejilla" }, svg);
+      txt(svg, m.l - 8, y(v) + 4, v >= 10000 ? fmt(v / 1000) + "K" : fmt(v), { "text-anchor": "end" });
+    }
+    [1, 20, 40, 60, 80, 100].forEach((k) => txt(svg, x(k), H - m.b + 18, "Sem " + k, { "text-anchor": "middle" }));
+    // Límites escalonados: dependen del volumen de cada semana
+    ["lcs", "lci"].forEach((campo) => {
+      let d = "", prev = null;
+      semVal.forEach((s) => {
+        const yy = y(lim(s)[campo]);
+        d += (prev === s.k - 1 ? `L${x(s.k - 0.5)},${yy}` : `M${x(s.k - 0.5)},${yy}`) + `L${x(s.k + 0.5)},${yy}`; prev = s.k;
+      });
+      el("path", { d, fill: "none", stroke: "var(--ink-3)", "stroke-width": 1 }, svg);
+    });
+    el("line", { x1: m.l, x2: W - m.r, y1: y(D.pbar), y2: y(D.pbar), stroke: "var(--ink)", "stroke-width": 1 }, svg);
+    let dl = "", prev = null;
+    semVal.forEach((s) => { dl += (prev === s.k - 1 ? "L" : "M") + x(s.k) + "," + y(s.ppm); prev = s.k; });
+    el("path", { d: dl, fill: "none", stroke: "var(--s1)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    const rombo = (cx, cy, r) => `M${cx},${cy - r} L${cx + r},${cy} L${cx},${cy + r} L${cx - r},${cy} Z`;
+    semVal.filter((s) => lim(s).fc || lim(s).dl).forEach((s) => el("path", { d: rombo(x(s.k), y(s.ppm), 5.5), fill: "var(--hl)", stroke: "var(--panel)", "stroke-width": 2 }, svg));
+    const maxS = semVal.reduce((a, s) => (s.ppm > a.ppm ? s : a));
+    txt(svg, x(maxS.k) + 8, y(maxS.ppm) + 4, `Sem ${maxS.k} · ${fmt(maxS.ppm)} PPM`, { class: "fuerte halo" });
+    txt(svg, W - m.r, y(D.pbar) + 16, `p̄ ${fmt(D.pbar)}`, { "text-anchor": "end", class: "fuerte halo" });
+    const cruz = el("line", { y1: m.t, y2: m.t + ph, stroke: "var(--ink-3)", "stroke-width": 1, visibility: "hidden" }, svg);
+    const punto = el("circle", { r: 5, fill: "var(--s1)", stroke: "var(--panel)", "stroke-width": 2, visibility: "hidden" }, svg);
+    const hit = el("rect", { x: m.l, y: m.t, width: pw, height: ph, fill: "transparent", tabindex: 0,
+      "aria-label": "Carta de control. Usa las flechas izquierda y derecha para recorrer las semanas." }, svg);
+    let actual = 0;
+    const marcar = (i, cx, cy) => {
+      actual = Math.max(0, Math.min(semVal.length - 1, i));
+      const s = semVal[actual], L = lim(s);
+      cruz.setAttribute("x1", x(s.k)); cruz.setAttribute("x2", x(s.k)); cruz.setAttribute("visibility", "visible");
+      punto.setAttribute("cx", x(s.k)); punto.setAttribute("cy", y(s.ppm)); punto.setAttribute("visibility", "visible");
+      punto.setAttribute("fill", L.fc || L.dl ? "var(--hl)" : "var(--s1)");
+      if (cx === undefined) { const r = svg.getBoundingClientRect(); cx = r.left + (x(s.k) / W) * r.width; cy = r.top + (y(s.ppm) / H) * r.height; }
+      mostrar(`<b>Semana ${s.k}</b>` + filas([["Piezas", fmt(s.n)], ["Fallas", fmt(s.f)], ["PPM", fmt(s.ppm)], ["LCS", fmt(L.lcs)], ["LCI", fmt(L.lci)],
+        ["Estado", L.fc ? "arriba del límite" : L.dl ? "debajo del límite" : "en control"]]), cx, cy);
+    };
+    const apagar = () => { ocultar(); cruz.setAttribute("visibility", "hidden"); punto.setAttribute("visibility", "hidden"); };
+    hit.addEventListener("mousemove", (e) => {
+      const r = svg.getBoundingClientRect();
+      const k = Math.round(1 + ((((e.clientX - r.left) / r.width) * W - m.l) / pw) * (kmax - 1));
+      let mejor = 0;
+      semVal.forEach((s, i) => { if (Math.abs(s.k - k) < Math.abs(semVal[mejor].k - k)) mejor = i; });
+      marcar(mejor, e.clientX, e.clientY);
+    });
+    hit.addEventListener("mouseleave", apagar);
+    hit.addEventListener("focus", () => marcar(actual));
+    hit.addEventListener("blur", apagar);
+    hit.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); marcar(actual + (e.key === "ArrowRight" ? 1 : -1)); }
+      if (e.key === "Home") { e.preventDefault(); marcar(0); }
+      if (e.key === "End") { e.preventDefault(); marcar(semVal.length - 1); }
+    });
+    cont.replaceChildren(svg);
+  }
+  const estado = (fc, dl) => (fc ? "arriba" : dl ? "debajo" : "en control");
+  tabla($("#t-carta"), ["Semana", "Piezas", "Fallas", "PPM", "LCS p", "Estado p", "LCS p′", "Estado p′"],
+    D.semanas.map((s) => [s.k, fmt(s.n), fmt(s.f), fmt(s.ppm), fmt(s.lcs), estado(s.fc, s.dl), fmt(s.llcs), estado(s.lfc, s.ldl) + (s.n < MIN_SEMANA ? " · volumen bajo" : "")]), [0, 1, 2, 3, 4, 6]);
+
+  // ---------- Tiempos de paso ----------
+  const HORAS = 168 / D.ups;   // horas por unidad, según la semana estimada
+  const ok = D.lead.find((r) => r.falla === 0), mal = D.lead.find((r) => r.falla === 1);
+  const pctMas = 100 * (mal.med / ok.med - 1);
+  $("#h-tiempos").textContent = `Las piezas que fallan pasan ${fmt(pctMas, 0)} % más tiempo en la línea`;
+  $("#p-tiempos").textContent = `Mediana del lead time: ${fmt(mal.med, 2)} unidades con falla contra ${fmt(ok.med, 2)} sin falla, ` +
+    `cerca de ${fmt(mal.med * HORAS, 0)} y ${fmt(ok.med * HORAS, 0)} horas con la semana estimada.`;
+  function lead() {
+    const cont = $("#g-lead");
+    const W = Math.max(300, cont.clientWidth), H = 170;
+    const m = { l: 84, r: 16, t: 10, b: 34 };
+    const pw = W - m.l - m.r;
+    const xmax = Math.ceil(Math.max(ok.p90, mal.p90) / 10) * 10;
+    const x = (v) => m.l + (v / xmax) * pw;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Distribución del lead time por resultado" });
+    for (let v = 0; v <= xmax; v += 10) {
+      el("line", { x1: x(v), x2: x(v), y1: m.t, y2: H - m.b, class: v === 0 ? "eje" : "rejilla" }, svg);
+      txt(svg, x(v), H - m.b + 18, fmt(v), { "text-anchor": "middle" });
+    }
+    txt(svg, W - m.r, H - 2, "unidades del dataset", { "text-anchor": "end" });
+    [[ok, "Sin falla"], [mal, "Con falla"]].forEach(([r, nom], i) => {
+      const cy = m.t + 30 + i * 56;
+      txt(svg, m.l - 10, cy + 4, nom, { "text-anchor": "end", class: "fuerte" });
+      el("line", { x1: x(r.p75), x2: x(r.p90), y1: cy, y2: cy, stroke: "var(--ink-3)", "stroke-width": 2 }, svg);
+      el("line", { x1: x(r.p90), x2: x(r.p90), y1: cy - 7, y2: cy + 7, stroke: "var(--ink-3)", "stroke-width": 2 }, svg);
+      el("rect", { x: x(r.p25), y: cy - 12, width: Math.max(2, x(r.p75) - x(r.p25)), height: 24, rx: 3, fill: i ? "var(--hl)" : "var(--s1)", "fill-opacity": .35 }, svg);
+      el("line", { x1: x(r.med), x2: x(r.med), y1: cy - 12, y2: cy + 12, stroke: "var(--ink)", "stroke-width": 2 }, svg);
+      txt(svg, x(r.med), cy - 17, `mediana ${fmt(r.med, 2)}`, { "text-anchor": "start", class: "fuerte halo" });
+      const hit = el("rect", { x: 0, y: cy - 22, width: W, height: 44, fill: "transparent", tabindex: 0 }, svg);
+      hover(hit, () => `<b>${nom}</b>` + filas([["Piezas", fmt(r.n)], ["Percentil 25", `${fmt(r.p25, 2)} u · ${fmt(r.p25 * HORAS, 0)} h`],
+        ["Mediana", `${fmt(r.med, 2)} u · ${fmt(r.med * HORAS, 0)} h`], ["Percentil 75", `${fmt(r.p75, 2)} u · ${fmt(r.p75 * HORAS, 0)} h`],
+        ["Percentil 90", `${fmt(r.p90, 2)} u · ${fmt(r.p90 * HORAS, 0)} h`]]));
+    });
+    cont.replaceChildren(svg);
+  }
+  const lentas = D.tiempo.slice(0, 8);
+  function dumbbell() {
+    const cont = $("#g-dumbbell");
+    const W = Math.max(300, cont.clientWidth);
+    const m = { l: 70, r: 16, t: 8, b: 34 };
+    const rowH = 28, H = m.t + lentas.length * rowH + m.b;
+    const pw = W - m.l - m.r;
+    const xmax = Math.ceil(Math.max(...lentas.map((r) => Math.max(r.medf || 0, r.medok || 0))) / 5) * 5;
+    const x = (v) => m.l + (v / xmax) * pw;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Mediana hasta la siguiente estación, piezas con y sin falla" });
+    for (let v = 0; v <= xmax; v += 5) {
+      el("line", { x1: x(v), x2: x(v), y1: m.t, y2: H - m.b, class: v === 0 ? "eje" : "rejilla" }, svg);
+      txt(svg, x(v), H - m.b + 18, fmt(v), { "text-anchor": "middle" });
+    }
+    txt(svg, W - m.r, H - 2, "unidades del dataset", { "text-anchor": "end" });
+    lentas.forEach((r, i) => {
+      const cy = m.t + i * rowH + rowH / 2;
+      txt(svg, m.l - 10, cy + 4, r.e, { "text-anchor": "end" });
+      if (r.medok != null && r.medf != null)
+        el("line", { x1: x(r.medok), x2: x(r.medf), y1: cy, y2: cy, stroke: "var(--deemph)", "stroke-width": 2 }, svg);
+      if (r.medok != null) el("circle", { cx: x(r.medok), cy, r: 5, fill: "var(--panel)", stroke: "var(--ink-2)", "stroke-width": 2 }, svg);
+      if (r.medf != null) el("circle", { cx: x(r.medf), cy, r: 5, fill: "var(--hl)", stroke: "var(--panel)", "stroke-width": 2 }, svg);
+      const hit = el("rect", { x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: "transparent", tabindex: 0 }, svg);
+      hover(hit, () => `<b>${r.e}</b>` + filas([["Piezas", fmt(r.n)], ["Mediana, todas", `${fmt(r.med, 2)} u · ${fmt(r.med * HORAS, 0)} h`],
+        ["Mediana sin falla", r.medok != null ? `${fmt(r.medok, 2)} u` : "sin datos"], ["Mediana con falla", r.medf != null ? `${fmt(r.medf, 2)} u` : "sin datos"],
+        ["Percentil 90", `${fmt(r.p90, 2)} u`]]));
+    });
+    cont.replaceChildren(svg);
+  }
+  const s24 = D.tiempo.find((r) => r.e === "L1_S24");
+  $("#n-tiempos").innerHTML = `<b>Lectura.</b> Una unidad equivale a unas ${fmt(HORAS, 1)} horas si la semana estimada es correcta. ` +
+    (s24 ? `En L1_S24, que también tiene señal de exceso de fallas, las piezas que fallan esperan una mediana de ${fmt(s24.medf, 1)} unidades ` +
+      `antes de la siguiente estación, contra ${fmt(s24.medok, 1)} de las que pasan. Es una asociación que vale revisar en planta, no una causa demostrada.` : "");
+  tabla($("#t-tiempos"), ["Estación", "Piezas", "Mediana", "Percentil 90", "Mediana sin falla", "Mediana con falla"],
+    D.tiempo.map((r) => [r.e, fmt(r.n), fmt(r.med, 2), fmt(r.p90, 2), r.medok != null ? fmt(r.medok, 2) : "", r.medf != null ? fmt(r.medf, 2) : ""]), [1, 2, 3, 4, 5]);
+
+  // ---------- Reporte semanal y alerta temprana ----------
+  if (D.img_reporte) $("#img-reporte").src = "data:image/png;base64," + D.img_reporte;
+  const RP = D.reporte;
+  const totSin = D.alertas.reduce((a, r) => a + r.sin, 0), totCon = D.alertas.reduce((a, r) => a + r.con, 0);
+  $("#p-reporte").textContent = (RP ? `Cada lunes, el Programador de tareas genera un Excel con fórmulas, gráficas y una tabla dinámica real, ` +
+    `un PDF de dos páginas y el correo con ambos adjuntos. La última ejecución, de la semana ${RP.semana}, tardó ${fmt(RP.total, 1)} s; ` +
+    `${fmt(RP.dinamica, 1)} s fueron la tabla dinámica, que abre Excel. ` : "") +
+    `Cualquier error manda una alerta y termina con un código que el Programador de tareas registra.`;
+  function alertasGraf() {
+    const cont = $("#g-alertas");
+    const W = Math.max(300, cont.clientWidth), fila = 74, m = { l: 92, r: 10, t: 6, b: 26 };
+    const H = m.t + fila * 2 + m.b;
+    const pw = W - m.l - m.r;
+    const kmin = Math.min(...D.alertas.map((r) => r.k)), kmax = Math.max(...D.alertas.map((r) => r.k));
+    const vmax = Math.max(...D.alertas.map((r) => Math.max(r.sin, r.con)), 1);
+    const x = (k) => m.l + ((k - kmin) / (kmax - kmin)) * pw;
+    const bw = Math.max(1.5, Math.min(6, pw / D.alertas.length - 1));
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Alertas por estación por semana, sin y con ajuste por la planta" });
+    [["sin", "Sin ajuste", "var(--deemph)", totSin], ["con", "Con ajuste", "var(--hl)", totCon]].forEach(([campo, nom, color, tot], i) => {
+      const base = m.t + fila * (i + 1) - 8, alto = fila - 22;
+      txt(svg, m.l - 10, base - alto / 2, nom, { "text-anchor": "end", class: "fuerte" });
+      txt(svg, m.l - 10, base - alto / 2 + 15, `${fmt(tot)} en total`, { "text-anchor": "end" });
+      el("line", { x1: m.l, x2: W - m.r, y1: base, y2: base, class: "eje" }, svg);
+      D.alertas.forEach((r) => {
+        if (!r[campo]) return;
+        const h = (r[campo] / vmax) * alto;
+        el("rect", { x: x(r.k) - bw / 2, y: base - h, width: bw, height: h, rx: Math.min(2, bw / 2), fill: color }, svg);
+      });
+    });
+    [1, 20, 40, 60, 80, 100].filter((k) => k >= kmin && k <= kmax).forEach((k) => txt(svg, x(k), H - 6, "Sem " + k, { "text-anchor": "middle" }));
+    const cruz = el("line", { y1: m.t, y2: H - m.b, stroke: "var(--ink-3)", "stroke-width": 1, visibility: "hidden" }, svg);
+    const hit = el("rect", { x: m.l, y: m.t, width: pw, height: H - m.t - m.b, fill: "transparent" }, svg);
+    hit.addEventListener("mousemove", (ev) => {
+      const rc = svg.getBoundingClientRect();
+      const k = Math.round(kmin + ((((ev.clientX - rc.left) / rc.width) * W - m.l) / pw) * (kmax - kmin));
+      const r = D.alertas.reduce((a, b) => (Math.abs(b.k - k) < Math.abs(a.k - k) ? b : a));
+      cruz.setAttribute("x1", x(r.k)); cruz.setAttribute("x2", x(r.k)); cruz.setAttribute("visibility", "visible");
+      mostrar(`<b>Semana ${r.k}</b>` + filas([["Sin ajuste", fmt(r.sin)], ["Con ajuste", fmt(r.con)], ["Factor de la planta", fmt(r.f, 2) + "×"]]) +
+        (r.est ? `<div style="color:var(--ink-2);font-size:12px;margin-top:4px">${esc(r.est.split(" ").slice(0, 6).join(", "))}${r.est.split(" ").length > 6 ? "…" : ""}</div>` : ""), ev.clientX, ev.clientY);
+    });
+    hit.addEventListener("mouseleave", () => { ocultar(); cruz.setAttribute("visibility", "hidden"); });
+    cont.replaceChildren(svg);
+  }
+  const s53 = D.alertas.find((r) => r.k === 53), s84 = D.alertas.find((r) => r.k === 84);
+  $("#n-alertas").innerHTML = `<b>Lectura.</b> La alerta compara cada estación contra su propia carta p′ de Laney, pero ajusta lo esperado por cuánto se movió la planta esa semana. ` +
+    `Sin el ajuste, una semana mala para todos dispara decenas de alertas por la misma causa` +
+    (s53 ? `: en la semana 53, ${s53.sin} alertas sin ajuste y ${s53.con} con ajuste` : "") + `. ` +
+    (s84 ? `En la semana 84 quedan ${s84.con} alertas que sí son específicas, la mayoría de una rama de L3.` : "");
+  tabla($("#t-alertas"), ["Semana", "Factor de la planta", "Sin ajuste", "Con ajuste", "Estaciones con ajuste"],
+    D.alertas.filter((r) => r.sin || r.con).map((r) => [r.k, fmt(r.f, 2) + "×", fmt(r.sin), fmt(r.con), esc(r.est)]), [0, 1, 2, 3]);
+
+  // ---------- Pipeline ----------
+  const P = (paso, arch) => D.pasos.find((p) => p.paso === paso && (arch === undefined || p.archivo === arch));
+  const suma = (pred) => D.pasos.filter(pred).reduce((a, p) => a + p.s, 0);
+  const capas = [
+    ["raw", 347, "3 CSV comprimidos", null],
+    ["bronze", 1162, "Parquet ancho con tipos", `ingesta · ${fmt(suma((p) => p.paso === "ingesta"), 0)} s`],
+    ["silver", 119, "una fila por pieza y estación", `transformación · ${fmt(suma((p) => p.paso === "transformacion"), 0)} s`],
+    ["gold", 16, "esquema estrella para Power BI", `modelo · ${fmt(suma((p) => p.paso.startsWith("modelo") || p.paso === "exportar_gold"), 0)} s`],
+  ];
+  $("#flujo").innerHTML = capas.map(([t, mb, q, paso]) => `<div class="capa"><span class="paso">${paso ? "← " + paso : "Kaggle · SHA-256"}</span>
+    <span class="t">${t}</span><span class="mb">${fmt(mb)} MB</span><span class="q">${q}</span>
+    <span class="barra"><i style="width:${(100 * mb / 1162).toFixed(1)}%"></i></span></div>`).join("");
+  const nombres = { ingesta: "Ingesta", transformacion: "Transformación", modelo_staging: "Modelo · staging", modelo_estrella: "Modelo · estrella y KPIs", exportar_gold: "Exportar gold", validacion: "Validación · 35 reglas" };
+  const corto = { train_numeric: "numérico", train_date: "fechas", train_categorical: "categórico" };
+  const smax = Math.max(...D.pasos.map((p) => p.s));
+  $("#pasos").innerHTML = `<div class="fila-paso"><span class="cab">Paso</span><span class="cab pista">Tiempo de reloj</span><span class="cab n">Seg.</span><span class="cab n">RAM MB</span></div>` +
+    D.pasos.map((p) => `<div class="fila-paso"><span>${nombres[p.paso] || p.paso}${p.archivo ? " · " + corto[p.archivo] : ""}</span>
+      <span class="pista"><i style="width:${(100 * p.s / smax).toFixed(1)}%"></i></span>
+      <span class="n">${fmt(p.s, 1)}</span><span class="n">${fmt(p.ram)}</span></div>`).join("");
+
+  // ---------- Benchmark ----------
+  const cfgs = [
+    ["hilos_32", "por_bloque", "Hilos · 32 MB · grupo por bloque"],
+    ["hilos_32", "25k", "Hilos · 32 MB · grupos de 25k"],
+    ["1hilo_8", "por_bloque", "Sin hilos · 8 MB · grupo por bloque"],
+    ["1hilo_8", "25k", "Sin hilos · 8 MB · grupos de 25k"],
+  ];
+  const repsDate = D.reps.filter((r) => r.cfg === "1hilo_8__25k").map((r) => r.s).sort((a, b) => a - b);
+  const medianaDate = repsDate[Math.floor(repsDate.length / 2)];
+  const ramMax = Math.max(...D.bench.map((b) => b.ram));
+  const archivos = [["train_numeric", "train_numeric", "970 columnas"], ["train_date", "train_date", "1,157 columnas"], ["train_categorical", "train_categorical", "2,141 columnas"]];
+  const paneles = $("#paneles");
+  paneles.replaceChildren();
+  archivos.forEach(([a, tit, sub]) => {
+    const div = document.createElement("div"); div.className = "panel";
+    div.innerHTML = `<h3>${tit}</h3><p class="sub">${sub}</p>`;
+    cfgs.forEach(([l, g, nom]) => {
+      const b = D.bench.find((r) => r.archivo === a && r.lectura === l && r.grupos === g);
+      const elegida = l === "1hilo_8" && g === "25k";
+      const usaMediana = elegida && a === "train_date";
+      const seg = usaMediana ? medianaDate : b.s;
+      const fila = document.createElement("div");
+      fila.className = "barra-b" + (elegida ? " elegida" : ""); fila.tabIndex = 0;
+      fila.innerHTML = `<div class="lab"><span>${nom}</span><span>${fmt(b.ram)} MB · ${fmt(seg, 1)} s${usaMediana ? " †" : ""}</span></div>
+        <div class="pista"><i style="width:${(100 * b.ram / ramMax).toFixed(1)}%"></i></div>`;
+      hover(fila, () => `<b>${a}</b><div style="color:var(--ink-2);font-size:12px">${nom}</div>` + filas([
+        ["Pico de RAM", fmt(b.ram) + " MB"], ["Ingesta", fmt(seg, 1) + " s" + (usaMediana ? " (mediana)" : "")],
+        ["CPU", fmt(b.cpu, 1) + " s"], ["Relectura", fmt(b.rel, 2) + " s"], ["Grupos en Parquet", fmt(b.g)]]) +
+        (usaMediana ? `<div style="color:var(--ink-2);font-size:12px;margin-top:4px">La medición original marcó ${fmt(b.s, 0)} s de reloj con ${fmt(b.cpu, 1)} s de CPU: una pausa externa.</div>` : ""));
+      div.appendChild(fila);
+    });
+    paneles.appendChild(div);
+  });
+
+  // ---------- Compuerta ----------
+  $("#v-errores").textContent = String(errores);
+  $("#v-reglas").textContent = `errores en ${D.dq.length} reglas`;
+  const cats = {};
+  D.dq.forEach((r) => { cats[r.cat] = cats[r.cat] || { n: 0, h: 0 }; cats[r.cat].n++; if (r.res === "HALLAZGO") cats[r.cat].h++; });
+  const nomCat = { esquema: "Esquema", "unicidad": "Unicidad", "consistencia": "Consistencia", "validez": "Validez", "completitud": "Completitud", "conciliación": "Conciliación" };
+  $("#cats").innerHTML = Object.entries(cats).map(([c, v]) => `<div class="cat"><span>${nomCat[c] || c}</span><span>${v.n} reglas · ${v.h} hallazgos</span></div>`).join("");
+  const hall = D.dq.filter((r) => r.res === "HALLAZGO");
+  tabla($("#t-dq"), ["Severidad", "Regla", "Afectados", "Ejemplo"],
+    hall.map((r) => [`<span class="pill ${r.sev}">${r.sev}</span>`, esc(r.desc), `${fmt(r.a)} de ${fmt(r.n)}`, `<span class="ej">${esc(r.ej.length > 70 ? r.ej.slice(0, 70) + "…" : r.ej)}</span>`]), [2]);
+
+  // ---------- Lecciones ----------
+  const mini = (cont, rows, max) => {
+    cont.innerHTML = rows.map(([l, v, c, suf]) => `<div class="fila"><span>${l}</span><span class="pista"><i class="${c}" style="width:${(100 * v / max).toFixed(1)}%"></i></span><span class="n">${fmt(v, 1)} ${suf}</span></div>`).join("");
+  };
+  const orig = D.bench.find((b) => b.archivo === "train_date" && b.lectura === "1hilo_8" && b.grupos === "25k");
+  mini($("#m-pausa"), [["Reloj, medición original", orig.s, "hl", "s"], ["CPU, medición original", orig.cpu, "", "s"],
+    ...D.reps.filter((r) => r.cfg === "1hilo_8__25k").map((r) => [`Reloj, repetición ${r.rep}`, r.s, "gris", "s"])], orig.s);
+  const numFinal = P("ingesta", "train_numeric");
+  mini($("#m-bateria"), [["Con batería", 501.0, "hl", "s"], ["Conectada", numFinal.s, "", "s"]], 501.0);
+
+  // ---------- render y redimensión ----------
+  function dibujar() { pareto(); forest(); detalle(); carta(); lead(); dumbbell(); alertasGraf(); }
+  seleccionar(estSel);
+  dibujar();
+  const enlaces = [...document.querySelectorAll(".indice a")];
+  const vista = new IntersectionObserver((ents) => {
+    ents.forEach((en) => {
+      if (en.isIntersecting) enlaces.forEach((a) => a.classList.toggle("activo", a.getAttribute("href") === "#" + en.target.id));
+    });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  enlaces.forEach((a) => { const sec = document.querySelector(a.getAttribute("href")); if (sec) vista.observe(sec); });
+  let pend = null;
+  new ResizeObserver(() => { cancelAnimationFrame(pend); pend = requestAnimationFrame(dibujar); }).observe($("#g-carta"));
+})();
+</script>

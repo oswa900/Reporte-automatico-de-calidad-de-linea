@@ -1,0 +1,181 @@
+// =====================================================================
+// Medidas DAX del reporte. Crear una tabla vacía "_Medidas" y colgar ahí todas
+// las medidas, en carpetas (Propiedades > Carpeta para mostrar).
+//
+// Regla del modelo: las PIEZAS y la TASA GLOBAL salen de fact_pieza (una fila
+// por pieza). Las métricas POR ESTACIÓN salen de agg_estacion_periodo_ruta,
+// donde una misma pieza aparece en varias estaciones. Por eso nunca se suma
+// n_piezas del agregado para obtener piezas totales.
+//
+// Cada medida de la página 1 se concilia contra resultados/kpi_global.csv,
+// que calcula lo mismo en SQL: si no coinciden, hay un error en uno de los dos.
+// =====================================================================
+
+// ---------- Carpeta: 1 Volumen y falla (página 1) ----------
+
+Piezas =
+COUNTROWS ( fact_pieza )
+
+Fallas =
+SUM ( fact_pieza[falla] )
+
+% Falla =
+DIVIDE ( [Fallas], [Piezas] )
+// Formato: porcentaje con 2 decimales.
+
+PPM =
+DIVIDE ( [Fallas], [Piezas] ) * 1000000
+// Partes por millón: fallas por cada millón de piezas. Formato: número entero.
+
+FPY final =
+1 - [% Falla]
+// Rendimiento a la primera medido SOLO en la inspección final (el dataset no
+// trae resultados de pruebas intermedias).
+
+Piezas sin fecha =
+CALCULATE ( [Piezas], dim_periodo[periodo_key] = 0 )
+// Indicador de calidad de datos: piezas que no se pueden ubicar en una semana.
+
+
+// ---------- Carpeta: 2 Tendencia (página 1 y página 3) ----------
+
+PPM semana anterior =
+VAR SemanaActual = MAX ( dim_periodo[periodo_key] )
+RETURN
+    CALCULATE (
+        [PPM],
+        REMOVEFILTERS ( dim_periodo ),
+        dim_periodo[periodo_key] = SemanaActual - 1
+    )
+// Las semanas son periodos consecutivos con llave entera, por eso "anterior"
+// es llave - 1. No se usan funciones de inteligencia de tiempo porque no hay
+// fechas de calendario reales.
+
+Δ PPM vs semana anterior =
+VAR Anterior = [PPM semana anterior]
+RETURN IF ( NOT ISBLANK ( Anterior ), [PPM] - Anterior )
+
+PPM promedio =
+CALCULATE (
+    [PPM],
+    REMOVEFILTERS ( dim_periodo ),
+    dim_periodo[periodo_key] > 0
+)
+// Línea central (p barra) de la carta p, en PPM.
+
+LCS PPM =
+VAR p = [PPM promedio] / 1000000
+VAR n = [Piezas]
+RETURN IF ( n > 0, ( p + 3 * SQRT ( p * ( 1 - p ) / n ) ) * 1000000 )
+// Límite de control superior de la carta p. Depende del volumen de cada
+// semana: semanas con menos piezas tienen límites más amplios.
+
+LCI PPM =
+VAR p = [PPM promedio] / 1000000
+VAR n = [Piezas]
+RETURN IF ( n > 0, MAX ( 0, ( p - 3 * SQRT ( p * ( 1 - p ) / n ) ) * 1000000 ) )
+
+Semana fuera de control =
+IF ( [PPM] > [LCS PPM], 1, 0 )
+
+
+// ---------- Carpeta: 3 Pareto por ruta (página 1) ----------
+
+Fallas acumuladas ruta =
+VAR FallasActual = [Fallas]
+VAR Rutas =
+    ADDCOLUMNS ( ALLSELECTED ( dim_ruta[ruta] ), "@Fallas", [Fallas] )
+RETURN
+    SUMX ( FILTER ( Rutas, [@Fallas] >= FallasActual ), [@Fallas] )
+// Suma las fallas de todas las rutas con igual o más fallas que la actual.
+// Con empates, las rutas empatadas comparten el mismo acumulado.
+
+% Acumulado ruta =
+DIVIDE (
+    [Fallas acumuladas ruta],
+    CALCULATE ( [Fallas], ALLSELECTED ( dim_ruta[ruta] ) )
+)
+
+Clase Pareto ruta =
+IF ( [% Acumulado ruta] - DIVIDE ( [Fallas], CALCULATE ( [Fallas], ALLSELECTED ( dim_ruta[ruta] ) ) ) < 0.8, "A", "B/C" )
+
+
+// ---------- Carpeta: 4 Estaciones (página 2, fase 5) ----------
+
+Piezas en estación =
+SUM ( agg_estacion_periodo_ruta[n_piezas] )
+
+Fallas en estación =
+SUM ( agg_estacion_periodo_ruta[n_fallas] )
+
+PPM estación =
+DIVIDE ( [Fallas en estación], [Piezas en estación] ) * 1000000
+
+Tasa global =
+DIVIDE ( [Fallas], [Piezas] )
+// fact_pieza no tiene relación con dim_estacion, así que esta tasa respeta los
+// filtros de semana y ruta, pero no el de estación: es la referencia correcta.
+
+Fallas esperadas =
+[Piezas en estación] * [Tasa global]
+
+Exceso de fallas =
+[Fallas en estación] - [Fallas esperadas]
+// Positivo: la estación tiene más fallas de las esperadas por su volumen.
+// Es asociación, no causa: la falla se detecta en la inspección final.
+
+Lift estación =
+DIVIDE ( DIVIDE ( [Fallas en estación], [Piezas en estación] ), [Tasa global] )
+
+Tiempo medio a siguiente estación =
+DIVIDE (
+    SUM ( agg_estacion_periodo_ruta[suma_t_a_siguiente] ),
+    SUM ( agg_estacion_periodo_ruta[n_t_a_siguiente] )
+)
+// En unidades anonimizadas del dataset.
+
+
+// ---------- Carpeta: 5 Carta p' de Laney (página 3) ----------
+// Mismas fórmulas que sql/04_kpis.sql (v_tendencia_laney) y reporte/datos.py.
+// CONCILIAR: sin filtros, [Laney sigma_z] debe dar 2.81 (resultados/tendencia_laney.csv).
+
+Laney sigma_z =
+VAR p = [PPM promedio] / 1000000
+VAR Semanas =
+    ADDCOLUMNS (
+        FILTER ( ALL ( dim_periodo[periodo_key] ), dim_periodo[periodo_key] > 0 ),
+        "@n", CALCULATE ( [Piezas] ),
+        "@f", CALCULATE ( [Fallas] )
+    )
+VAR ConZ =
+    ADDCOLUMNS (
+        FILTER ( Semanas, [@n] > 0 ),
+        "@z", DIVIDE ( DIVIDE ( [@f], [@n] ) - p, SQRT ( p * ( 1 - p ) / [@n] ) )
+    )
+VAR ConRango =
+    ADDCOLUMNS (
+        ConZ,
+        "@mr",
+            VAR k = dim_periodo[periodo_key]
+            VAR zk = [@z]
+            VAR kAnterior = MAXX ( FILTER ( ConZ, dim_periodo[periodo_key] < k ), dim_periodo[periodo_key] )
+            VAR zAnterior = MAXX ( FILTER ( ConZ, dim_periodo[periodo_key] = kAnterior ), [@z] )
+            RETURN IF ( NOT ISBLANK ( kAnterior ), ABS ( zk - zAnterior ) )
+    )
+RETURN
+    AVERAGEX ( FILTER ( ConRango, NOT ISBLANK ( [@mr] ) ), [@mr] ) / 1.128
+// sigma_z = promedio del rango móvil de los z semanales / 1.128 (constante d2 para n = 2).
+// 1 = la carta p clásica basta; > 1 = sobredispersión, los límites clásicos son muy estrechos.
+
+LCS Laney PPM =
+VAR p = [PPM promedio] / 1000000
+VAR n = [Piezas]
+RETURN IF ( n > 0, ( p + 3 * SQRT ( p * ( 1 - p ) / n ) * [Laney sigma_z] ) * 1000000 )
+
+LCI Laney PPM =
+VAR p = [PPM promedio] / 1000000
+VAR n = [Piezas]
+RETURN IF ( n > 0, MAX ( 0, ( p - 3 * SQRT ( p * ( 1 - p ) / n ) * [Laney sigma_z] ) * 1000000 ) )
+
+Semana fuera de control Laney =
+IF ( [PPM] > [LCS Laney PPM], 1, 0 )

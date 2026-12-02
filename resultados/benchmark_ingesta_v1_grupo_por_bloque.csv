@@ -1,0 +1,5 @@
+config,archivo,segundos,cpu_segundos,rss_pico_mb,pico_proceso_mb,filas,modo,hilos,bloque
+zip_hilos_32,train_numeric,181.13,190.22,2648.3,2652.3,1183747,zip,True,32
+zip_1hilo_32,train_numeric,176.6,187.33,1616.2,1647.8,1183747,zip,False,32
+zip_1hilo_8,train_numeric,175.11,185.89,608.2,623.9,1183747,zip,False,8
+disco_hilos_32,train_numeric,297.27,172.67,2628.6,2630.8,1183747,disco,True,32

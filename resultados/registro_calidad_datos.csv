@@ -1,0 +1,141 @@
+fecha_ejecucion,id_regla,categoria,severidad,descripcion,n_revisados,n_afectados,pct_afectados,resultado,ejemplo
+2026-12-01T21:34:08,ESQ-train_numeric,esquema,error,train_numeric: columnas que no siguen L#_S#_F#/D#,970,0,0.0,OK,
+2026-12-01T21:34:08,ESQ-LLAVE-train_numeric,esquema,error,train_numeric: faltan columnas llave,1,0,0.0,OK,
+2026-12-01T21:34:08,ESQ-train_date,esquema,error,train_date: columnas que no siguen L#_S#_F#/D#,1157,0,0.0,OK,
+2026-12-01T21:34:08,ESQ-LLAVE-train_date,esquema,error,train_date: faltan columnas llave,1,0,0.0,OK,
+2026-12-01T21:34:08,ESQ-train_categorical,esquema,error,train_categorical: columnas que no siguen L#_S#_F#/D#,2141,0,0.0,OK,
+2026-12-01T21:34:08,ESQ-LLAVE-train_categorical,esquema,error,train_categorical: faltan columnas llave,1,0,0.0,OK,
+2026-12-01T21:34:08,UNI-train_numeric,unicidad,error,train_numeric: Id duplicado o nulo,1183747,0,0.0,OK,
+2026-12-01T21:34:08,UNI-train_date,unicidad,error,train_date: Id duplicado o nulo,1183747,0,0.0,OK,
+2026-12-01T21:34:08,UNI-train_categorical,unicidad,error,train_categorical: Id duplicado o nulo,1183747,0,0.0,OK,
+2026-12-01T21:34:08,CON-FILAS,consistencia,error,Los 3 archivos tienen el mismo número de piezas,3,0,0.0,OK,"{'train_numeric': 1183747, 'train_date': 1183747, 'train_categorical': 1183747}"
+2026-12-01T21:34:08,CON-IDS-train_date,consistencia,error,Ids de train_numeric y train_date son el mismo conjunto,1183747,0,0.0,OK,
+2026-12-01T21:34:08,CON-IDS-train_categorical,consistencia,error,Ids de train_numeric y train_categorical son el mismo conjunto,1183747,0,0.0,OK,
+2026-12-01T21:34:08,VAL-RESPONSE,validez,error,Response solo puede ser 0 o 1,1183747,0,0.0,OK,
+2026-12-01T21:34:08,VAL-FECHAS,validez,error,Marcas de tiempo finitas y no negativas,14382158,0,0.0,OK,0.0 a 1718.48
+2026-12-01T21:34:08,VAL-TASA,validez,info,Tasa de falla global (referencia),1183747,6879,0.5811,HALLAZGO,5811.0 PPM
+2026-12-01T21:34:08,COM-PIEZA-VACIA,completitud,advertencia,"Piezas con resultado pero sin ninguna medición, atributo ni fecha",1183747,582,0.0492,HALLAZGO,omitido: Id de pieza
+2026-12-01T21:34:08,COM-SIN-FECHA,completitud,advertencia,Piezas sin marca de tiempo (no se pueden asignar a una semana),1183747,582,0.0492,HALLAZGO,
+2026-12-01T21:34:08,COM-VOLUMEN-ESTACION,completitud,advertencia,Estaciones con menos de 1000 piezas (tasa poco confiable),52,2,3.8462,HALLAZGO,"L3_S46=1, L3_S42=15"
+2026-12-01T21:34:08,COM-COLUMNA-VACIA-train_numeric,completitud,advertencia,train_numeric: columnas sin ningún valor,969,0,0.0,OK,
+2026-12-01T21:34:08,COM-CELDAS-train_numeric,completitud,info,train_numeric: % de celdas vacías (el dataset es disperso por diseño),969,0,0.0,OK,81.0 % vacías en promedio
+2026-12-01T21:34:08,COM-COLUMNA-VACIA-train_date,completitud,advertencia,train_date: columnas sin ningún valor,1156,0,0.0,OK,
+2026-12-01T21:34:08,COM-CELDAS-train_date,completitud,info,train_date: % de celdas vacías (el dataset es disperso por diseño),1156,0,0.0,OK,82.2 % vacías en promedio
+2026-12-01T21:34:08,COM-COLUMNA-VACIA-train_categorical,completitud,advertencia,train_categorical: columnas sin ningún valor,2140,163,7.6168,HALLAZGO,"L0_S3_F69, L0_S3_F71, L0_S3_F73, L0_S3_F75, L0_S3_F77, L0_S3_F79, L0_S3_F81, L0_S3_F83, L0_S3_F85, L0_S3_F87, L0_S3_F89, L0_S3_F91, L0_S3_F93, L0_S3_F95, L0_S3_F97, L0_S3_F99, L0_S3_F101, L0_S3_F103, "
+2026-12-01T21:34:08,COM-CELDAS-train_categorical,completitud,info,train_categorical: % de celdas vacías (el dataset es disperso por diseño),2140,0,0.0,OK,97.3 % vacías en promedio
+2026-12-01T21:34:08,CON-FECHA-SIN-NUM,consistencia,advertencia,Pieza-estación con fecha pero sin ninguna medición numérica,14382158,19,0.0001,HALLAZGO,omitido: Id de pieza
+2026-12-01T21:34:08,CON-NUM-SIN-FECHA,consistencia,advertencia,Pieza-estación con medición numérica pero sin fecha,14382158,0,0.0,OK,
+2026-12-01T21:34:08,CON-CAT-SIN-FECHA,consistencia,advertencia,Pieza-estación con atributo categórico pero sin fecha,14382158,0,0.0,OK,
+2026-12-01T21:34:08,CON-RUTA-SIN-L3,consistencia,advertencia,Piezas con datos cuya ruta no pasa por la línea 3 (donde termina casi todo),1183165,7,0.0006,HALLAZGO,"L0-L1, L1-L2, L0-L2, L1"
+2026-12-01T21:34:08,CON-TIEMPO-EN-ESTACION,consistencia,info,Pieza-estación con más de una marca de tiempo distinta,14382158,266839,1.8553,HALLAZGO,
+2026-12-01T21:34:08,CNC-PIEZAS,conciliación,error,fact_pieza tiene exactamente las piezas de la fuente,1183747,0,0.0,OK,
+2026-12-01T21:34:08,CNC-FALLAS,conciliación,error,Fallas del modelo = suma de Response en la fuente,6879,0,0.0,OK,
+2026-12-01T21:34:08,CNC-AGREGADO,conciliación,error,El agregado de Power BI concilia con el detalle por estación,52,0,0.0,OK,
+2026-12-01T21:34:08,CNC-HUERFANOS-fact_pieza-periodo_key,conciliación,error,fact_pieza.periodo_key sin registro en dim_periodo,1183747,0,0.0,OK,
+2026-12-01T21:34:08,CNC-HUERFANOS-fact_pieza-ruta_key,conciliación,error,fact_pieza.ruta_key sin registro en dim_ruta,1183747,0,0.0,OK,
+2026-12-01T21:34:08,CNC-HUERFANOS-fact_pieza_estacion-estacion_key,conciliación,error,fact_pieza_estacion.estacion_key sin registro en dim_estacion,14382158,0,0.0,OK,
+2026-12-01T22:08:14,ESQ-train_numeric,esquema,error,train_numeric: columnas que no siguen L#_S#_F#/D#,970,0,0.0,OK,
+2026-12-01T22:08:14,ESQ-LLAVE-train_numeric,esquema,error,train_numeric: faltan columnas llave,1,0,0.0,OK,
+2026-12-01T22:08:14,ESQ-train_date,esquema,error,train_date: columnas que no siguen L#_S#_F#/D#,1157,0,0.0,OK,
+2026-12-01T22:08:14,ESQ-LLAVE-train_date,esquema,error,train_date: faltan columnas llave,1,0,0.0,OK,
+2026-12-01T22:08:14,ESQ-train_categorical,esquema,error,train_categorical: columnas que no siguen L#_S#_F#/D#,2141,0,0.0,OK,
+2026-12-01T22:08:14,ESQ-LLAVE-train_categorical,esquema,error,train_categorical: faltan columnas llave,1,0,0.0,OK,
+2026-12-01T22:08:14,UNI-train_numeric,unicidad,error,train_numeric: Id duplicado o nulo,1183747,0,0.0,OK,
+2026-12-01T22:08:14,UNI-train_date,unicidad,error,train_date: Id duplicado o nulo,1183747,0,0.0,OK,
+2026-12-01T22:08:14,UNI-train_categorical,unicidad,error,train_categorical: Id duplicado o nulo,1183747,0,0.0,OK,
+2026-12-01T22:08:14,CON-FILAS,consistencia,error,Los 3 archivos tienen el mismo número de piezas,3,0,0.0,OK,"{'train_numeric': 1183747, 'train_date': 1183747, 'train_categorical': 1183747}"
+2026-12-01T22:08:14,CON-IDS-train_date,consistencia,error,Ids de train_numeric y train_date son el mismo conjunto,1183747,0,0.0,OK,
+2026-12-01T22:08:14,CON-IDS-train_categorical,consistencia,error,Ids de train_numeric y train_categorical son el mismo conjunto,1183747,0,0.0,OK,
+2026-12-01T22:08:14,VAL-RESPONSE,validez,error,Response solo puede ser 0 o 1,1183747,0,0.0,OK,
+2026-12-01T22:08:14,VAL-FECHAS,validez,error,Marcas de tiempo finitas y no negativas,14382158,0,0.0,OK,0.0 a 1718.48
+2026-12-01T22:08:14,VAL-TASA,validez,info,Tasa de falla global (referencia),1183747,6879,0.5811,HALLAZGO,5811.0 PPM
+2026-12-01T22:08:14,COM-PIEZA-VACIA,completitud,advertencia,"Piezas con resultado pero sin ninguna medición, atributo ni fecha",1183747,582,0.0492,HALLAZGO,omitido: Id de pieza
+2026-12-01T22:08:14,COM-SIN-FECHA,completitud,advertencia,Piezas sin marca de tiempo (no se pueden asignar a una semana),1183747,582,0.0492,HALLAZGO,
+2026-12-01T22:08:14,COM-VOLUMEN-ESTACION,completitud,advertencia,Estaciones con menos de 1000 piezas (tasa poco confiable),52,2,3.8462,HALLAZGO,"L3_S46=1, L3_S42=15"
+2026-12-01T22:08:14,COM-COLUMNA-VACIA-train_numeric,completitud,advertencia,train_numeric: columnas sin ningún valor,969,0,0.0,OK,
+2026-12-01T22:08:14,COM-CELDAS-train_numeric,completitud,info,train_numeric: % de celdas vacías (el dataset es disperso por diseño),969,0,0.0,OK,81.0 % vacías en promedio
+2026-12-01T22:08:14,COM-COLUMNA-VACIA-train_date,completitud,advertencia,train_date: columnas sin ningún valor,1156,0,0.0,OK,
+2026-12-01T22:08:14,COM-CELDAS-train_date,completitud,info,train_date: % de celdas vacías (el dataset es disperso por diseño),1156,0,0.0,OK,82.2 % vacías en promedio
+2026-12-01T22:08:14,COM-COLUMNA-VACIA-train_categorical,completitud,advertencia,train_categorical: columnas sin ningún valor,2140,163,7.6168,HALLAZGO,"L0_S3_F69, L0_S3_F71, L0_S3_F73, L0_S3_F75, L0_S3_F77, L0_S3_F79, L0_S3_F81, L0_S3_F83, L0_S3_F85, L0_S3_F87, L0_S3_F89, L0_S3_F91, L0_S3_F93, L0_S3_F95, L0_S3_F97, L0_S3_F99, L0_S3_F101, L0_S3_F103, "
+2026-12-01T22:08:14,COM-CELDAS-train_categorical,completitud,info,train_categorical: % de celdas vacías (el dataset es disperso por diseño),2140,0,0.0,OK,97.3 % vacías en promedio
+2026-12-01T22:08:14,CON-FECHA-SIN-NUM,consistencia,advertencia,Pieza-estación con fecha pero sin ninguna medición numérica,14382158,19,0.0001,HALLAZGO,omitido: Id de pieza
+2026-12-01T22:08:14,CON-NUM-SIN-FECHA,consistencia,advertencia,Pieza-estación con medición numérica pero sin fecha,14382158,0,0.0,OK,
+2026-12-01T22:08:14,CON-CAT-SIN-FECHA,consistencia,advertencia,Pieza-estación con atributo categórico pero sin fecha,14382158,0,0.0,OK,
+2026-12-01T22:08:14,CON-RUTA-SIN-L3,consistencia,advertencia,Piezas con datos cuya ruta no pasa por la línea 3 (donde termina casi todo),1183165,7,0.0006,HALLAZGO,"L0-L1, L1-L2, L1, L0-L2"
+2026-12-01T22:08:14,CON-TIEMPO-EN-ESTACION,consistencia,info,Pieza-estación con más de una marca de tiempo distinta,14382158,266839,1.8553,HALLAZGO,
+2026-12-01T22:08:14,CNC-PIEZAS,conciliación,error,fact_pieza tiene exactamente las piezas de la fuente,1183747,0,0.0,OK,
+2026-12-01T22:08:14,CNC-FALLAS,conciliación,error,Fallas del modelo = suma de Response en la fuente,6879,0,0.0,OK,
+2026-12-01T22:08:14,CNC-AGREGADO,conciliación,error,El agregado de Power BI concilia con el detalle por estación,52,0,0.0,OK,
+2026-12-01T22:08:14,CNC-HUERFANOS-fact_pieza-periodo_key,conciliación,error,fact_pieza.periodo_key sin registro en dim_periodo,1183747,0,0.0,OK,
+2026-12-01T22:08:14,CNC-HUERFANOS-fact_pieza-ruta_key,conciliación,error,fact_pieza.ruta_key sin registro en dim_ruta,1183747,0,0.0,OK,
+2026-12-01T22:08:14,CNC-HUERFANOS-fact_pieza_estacion-estacion_key,conciliación,error,fact_pieza_estacion.estacion_key sin registro en dim_estacion,14382158,0,0.0,OK,
+2026-12-01T23:34:54,ESQ-train_numeric,esquema,error,train_numeric: columnas que no siguen L#_S#_F#/D#,970,0,0.0,OK,
+2026-12-01T23:34:54,ESQ-LLAVE-train_numeric,esquema,error,train_numeric: faltan columnas llave,1,0,0.0,OK,
+2026-12-01T23:34:54,ESQ-train_date,esquema,error,train_date: columnas que no siguen L#_S#_F#/D#,1157,0,0.0,OK,
+2026-12-01T23:34:54,ESQ-LLAVE-train_date,esquema,error,train_date: faltan columnas llave,1,0,0.0,OK,
+2026-12-01T23:34:54,ESQ-train_categorical,esquema,error,train_categorical: columnas que no siguen L#_S#_F#/D#,2141,0,0.0,OK,
+2026-12-01T23:34:54,ESQ-LLAVE-train_categorical,esquema,error,train_categorical: faltan columnas llave,1,0,0.0,OK,
+2026-12-01T23:34:54,UNI-train_numeric,unicidad,error,train_numeric: Id duplicado o nulo,1183747,0,0.0,OK,
+2026-12-01T23:34:54,UNI-train_date,unicidad,error,train_date: Id duplicado o nulo,1183747,0,0.0,OK,
+2026-12-01T23:34:54,UNI-train_categorical,unicidad,error,train_categorical: Id duplicado o nulo,1183747,0,0.0,OK,
+2026-12-01T23:34:54,CON-FILAS,consistencia,error,Los 3 archivos tienen el mismo número de piezas,3,0,0.0,OK,"{'train_numeric': 1183747, 'train_date': 1183747, 'train_categorical': 1183747}"
+2026-12-01T23:34:54,CON-IDS-train_date,consistencia,error,Ids de train_numeric y train_date son el mismo conjunto,1183747,0,0.0,OK,
+2026-12-01T23:34:54,CON-IDS-train_categorical,consistencia,error,Ids de train_numeric y train_categorical son el mismo conjunto,1183747,0,0.0,OK,
+2026-12-01T23:34:54,VAL-RESPONSE,validez,error,Response solo puede ser 0 o 1,1183747,0,0.0,OK,
+2026-12-01T23:34:54,VAL-FECHAS,validez,error,Marcas de tiempo finitas y no negativas,14382158,0,0.0,OK,0.0 a 1718.48
+2026-12-01T23:34:54,VAL-TASA,validez,info,Tasa de falla global (referencia),1183747,6879,0.5811,HALLAZGO,5811.0 PPM
+2026-12-01T23:34:54,COM-PIEZA-VACIA,completitud,advertencia,"Piezas con resultado pero sin ninguna medición, atributo ni fecha",1183747,582,0.0492,HALLAZGO,omitido: Id de pieza
+2026-12-01T23:34:54,COM-SIN-FECHA,completitud,advertencia,Piezas sin marca de tiempo (no se pueden asignar a una semana),1183747,582,0.0492,HALLAZGO,
+2026-12-01T23:34:54,COM-VOLUMEN-ESTACION,completitud,advertencia,Estaciones con menos de 1000 piezas (tasa poco confiable),52,2,3.8462,HALLAZGO,"L3_S46=1, L3_S42=15"
+2026-12-01T23:34:54,COM-COLUMNA-VACIA-train_numeric,completitud,advertencia,train_numeric: columnas sin ningún valor,969,0,0.0,OK,
+2026-12-01T23:34:54,COM-CELDAS-train_numeric,completitud,info,train_numeric: % de celdas vacías (el dataset es disperso por diseño),969,0,0.0,OK,81.0 % vacías en promedio
+2026-12-01T23:34:54,COM-COLUMNA-VACIA-train_date,completitud,advertencia,train_date: columnas sin ningún valor,1156,0,0.0,OK,
+2026-12-01T23:34:54,COM-CELDAS-train_date,completitud,info,train_date: % de celdas vacías (el dataset es disperso por diseño),1156,0,0.0,OK,82.2 % vacías en promedio
+2026-12-01T23:34:54,COM-COLUMNA-VACIA-train_categorical,completitud,advertencia,train_categorical: columnas sin ningún valor,2140,163,7.6168,HALLAZGO,"L0_S3_F69, L0_S3_F71, L0_S3_F73, L0_S3_F75, L0_S3_F77, L0_S3_F79, L0_S3_F81, L0_S3_F83, L0_S3_F85, L0_S3_F87, L0_S3_F89, L0_S3_F91, L0_S3_F93, L0_S3_F95, L0_S3_F97, L0_S3_F99, L0_S3_F101, L0_S3_F103, "
+2026-12-01T23:34:54,COM-CELDAS-train_categorical,completitud,info,train_categorical: % de celdas vacías (el dataset es disperso por diseño),2140,0,0.0,OK,97.3 % vacías en promedio
+2026-12-01T23:34:54,CON-FECHA-SIN-NUM,consistencia,advertencia,Pieza-estación con fecha pero sin ninguna medición numérica,14382158,19,0.0001,HALLAZGO,omitido: Id de pieza
+2026-12-01T23:34:54,CON-NUM-SIN-FECHA,consistencia,advertencia,Pieza-estación con medición numérica pero sin fecha,14382158,0,0.0,OK,
+2026-12-01T23:34:54,CON-CAT-SIN-FECHA,consistencia,advertencia,Pieza-estación con atributo categórico pero sin fecha,14382158,0,0.0,OK,
+2026-12-01T23:34:54,CON-RUTA-SIN-L3,consistencia,advertencia,Piezas con datos cuya ruta no pasa por la línea 3 (donde termina casi todo),1183165,7,0.0006,HALLAZGO,"L0-L1, L1-L2, L1, L0-L2"
+2026-12-01T23:34:54,CON-TIEMPO-EN-ESTACION,consistencia,info,Pieza-estación con más de una marca de tiempo distinta,14382158,266839,1.8553,HALLAZGO,
+2026-12-01T23:34:54,CNC-PIEZAS,conciliación,error,fact_pieza tiene exactamente las piezas de la fuente,1183747,0,0.0,OK,
+2026-12-01T23:34:54,CNC-FALLAS,conciliación,error,Fallas del modelo = suma de Response en la fuente,6879,0,0.0,OK,
+2026-12-01T23:34:54,CNC-AGREGADO,conciliación,error,El agregado de Power BI concilia con el detalle por estación,52,0,0.0,OK,
+2026-12-01T23:34:54,CNC-HUERFANOS-fact_pieza-periodo_key,conciliación,error,fact_pieza.periodo_key sin registro en dim_periodo,1183747,0,0.0,OK,
+2026-12-01T23:34:54,CNC-HUERFANOS-fact_pieza-ruta_key,conciliación,error,fact_pieza.ruta_key sin registro en dim_ruta,1183747,0,0.0,OK,
+2026-12-01T23:34:54,CNC-HUERFANOS-fact_pieza_estacion-estacion_key,conciliación,error,fact_pieza_estacion.estacion_key sin registro en dim_estacion,14382158,0,0.0,OK,
+2026-12-02T00:48:32,ESQ-train_numeric,esquema,error,train_numeric: columnas que no siguen L#_S#_F#/D#,970,0,0.0,OK,
+2026-12-02T00:48:32,ESQ-LLAVE-train_numeric,esquema,error,train_numeric: faltan columnas llave,1,0,0.0,OK,
+2026-12-02T00:48:32,ESQ-train_date,esquema,error,train_date: columnas que no siguen L#_S#_F#/D#,1157,0,0.0,OK,
+2026-12-02T00:48:32,ESQ-LLAVE-train_date,esquema,error,train_date: faltan columnas llave,1,0,0.0,OK,
+2026-12-02T00:48:32,ESQ-train_categorical,esquema,error,train_categorical: columnas que no siguen L#_S#_F#/D#,2141,0,0.0,OK,
+2026-12-02T00:48:32,ESQ-LLAVE-train_categorical,esquema,error,train_categorical: faltan columnas llave,1,0,0.0,OK,
+2026-12-02T00:48:32,UNI-train_numeric,unicidad,error,train_numeric: Id duplicado o nulo,1183747,0,0.0,OK,
+2026-12-02T00:48:32,UNI-train_date,unicidad,error,train_date: Id duplicado o nulo,1183747,0,0.0,OK,
+2026-12-02T00:48:32,UNI-train_categorical,unicidad,error,train_categorical: Id duplicado o nulo,1183747,0,0.0,OK,
+2026-12-02T00:48:32,CON-FILAS,consistencia,error,Los 3 archivos tienen el mismo número de piezas,3,0,0.0,OK,"{'train_numeric': 1183747, 'train_date': 1183747, 'train_categorical': 1183747}"
+2026-12-02T00:48:32,CON-IDS-train_date,consistencia,error,Ids de train_numeric y train_date son el mismo conjunto,1183747,0,0.0,OK,
+2026-12-02T00:48:32,CON-IDS-train_categorical,consistencia,error,Ids de train_numeric y train_categorical son el mismo conjunto,1183747,0,0.0,OK,
+2026-12-02T00:48:32,VAL-RESPONSE,validez,error,Response solo puede ser 0 o 1,1183747,0,0.0,OK,
+2026-12-02T00:48:32,VAL-FECHAS,validez,error,Marcas de tiempo finitas y no negativas,14382158,0,0.0,OK,0.0 a 1718.48
+2026-12-02T00:48:32,VAL-TASA,validez,info,Tasa de falla global (referencia),1183747,6879,0.5811,HALLAZGO,5811.0 PPM
+2026-12-02T00:48:32,COM-PIEZA-VACIA,completitud,advertencia,"Piezas con resultado pero sin ninguna medición, atributo ni fecha",1183747,582,0.0492,HALLAZGO,omitido: Id de pieza
+2026-12-02T00:48:32,COM-SIN-FECHA,completitud,advertencia,Piezas sin marca de tiempo (no se pueden asignar a una semana),1183747,582,0.0492,HALLAZGO,
+2026-12-02T00:48:32,COM-VOLUMEN-ESTACION,completitud,advertencia,Estaciones con menos de 1000 piezas (tasa poco confiable),52,2,3.8462,HALLAZGO,"L3_S46=1, L3_S42=15"
+2026-12-02T00:48:32,COM-COLUMNA-VACIA-train_numeric,completitud,advertencia,train_numeric: columnas sin ningún valor,969,0,0.0,OK,
+2026-12-02T00:48:32,COM-CELDAS-train_numeric,completitud,info,train_numeric: % de celdas vacías (el dataset es disperso por diseño),969,0,0.0,OK,81.0 % vacías en promedio
+2026-12-02T00:48:32,COM-COLUMNA-VACIA-train_date,completitud,advertencia,train_date: columnas sin ningún valor,1156,0,0.0,OK,
+2026-12-02T00:48:32,COM-CELDAS-train_date,completitud,info,train_date: % de celdas vacías (el dataset es disperso por diseño),1156,0,0.0,OK,82.2 % vacías en promedio
+2026-12-02T00:48:32,COM-COLUMNA-VACIA-train_categorical,completitud,advertencia,train_categorical: columnas sin ningún valor,2140,163,7.6168,HALLAZGO,"L0_S3_F69, L0_S3_F71, L0_S3_F73, L0_S3_F75, L0_S3_F77, L0_S3_F79, L0_S3_F81, L0_S3_F83, L0_S3_F85, L0_S3_F87, L0_S3_F89, L0_S3_F91, L0_S3_F93, L0_S3_F95, L0_S3_F97, L0_S3_F99, L0_S3_F101, L0_S3_F103, "
+2026-12-02T00:48:32,COM-CELDAS-train_categorical,completitud,info,train_categorical: % de celdas vacías (el dataset es disperso por diseño),2140,0,0.0,OK,97.3 % vacías en promedio
+2026-12-02T00:48:32,CON-FECHA-SIN-NUM,consistencia,advertencia,Pieza-estación con fecha pero sin ninguna medición numérica,14382158,19,0.0001,HALLAZGO,omitido: Id de pieza
+2026-12-02T00:48:32,CON-NUM-SIN-FECHA,consistencia,advertencia,Pieza-estación con medición numérica pero sin fecha,14382158,0,0.0,OK,
+2026-12-02T00:48:32,CON-CAT-SIN-FECHA,consistencia,advertencia,Pieza-estación con atributo categórico pero sin fecha,14382158,0,0.0,OK,
+2026-12-02T00:48:32,CON-RUTA-SIN-L3,consistencia,advertencia,Piezas con datos cuya ruta no pasa por la línea 3 (donde termina casi todo),1183165,7,0.0006,HALLAZGO,"L0-L1, L1-L2, L1, L0-L2"
+2026-12-02T00:48:32,CON-TIEMPO-EN-ESTACION,consistencia,info,Pieza-estación con más de una marca de tiempo distinta,14382158,266839,1.8553,HALLAZGO,
+2026-12-02T00:48:32,CNC-PIEZAS,conciliación,error,fact_pieza tiene exactamente las piezas de la fuente,1183747,0,0.0,OK,
+2026-12-02T00:48:32,CNC-FALLAS,conciliación,error,Fallas del modelo = suma de Response en la fuente,6879,0,0.0,OK,
+2026-12-02T00:48:32,CNC-AGREGADO,conciliación,error,El agregado de Power BI concilia con el detalle por estación,52,0,0.0,OK,
+2026-12-02T00:48:32,CNC-HUERFANOS-fact_pieza-periodo_key,conciliación,error,fact_pieza.periodo_key sin registro en dim_periodo,1183747,0,0.0,OK,
+2026-12-02T00:48:32,CNC-HUERFANOS-fact_pieza-ruta_key,conciliación,error,fact_pieza.ruta_key sin registro en dim_ruta,1183747,0,0.0,OK,
+2026-12-02T00:48:32,CNC-HUERFANOS-fact_pieza_estacion-estacion_key,conciliación,error,fact_pieza_estacion.estacion_key sin registro en dim_estacion,14382158,0,0.0,OK,

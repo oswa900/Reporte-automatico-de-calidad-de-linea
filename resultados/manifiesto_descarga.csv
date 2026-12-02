@@ -1,0 +1,4 @@
+archivo,mb,sha256,fecha_verificacion
+train_numeric.csv.zip,270.0,03147ce75f9bc8c402fa4df518b1fe37c6833f30491dcc7e01c847e35b6e24b8,2026-12-01T21:02:02
+train_categorical.csv.zip,18.1,a02ef93d98fb77edf5f7e417fbfa9a15088a8e6b051ace7a3e5b2326c0dd51ce,2026-12-01T21:02:02
+train_date.csv.zip,58.8,a9ebea04c935f40b2402ad9dcd354fbb39b235a6ad06e6b86924f29c715fd519,2026-12-01T21:02:02

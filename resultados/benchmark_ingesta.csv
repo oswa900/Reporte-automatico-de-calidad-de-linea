@@ -1,0 +1,13 @@
+config,archivo,lectura,grupos,segundos_ingesta,cpu_segundos,pico_proceso_mb,segundos_relectura,grupos_parquet,mb_metadatos,mb_parquet,filas,energia,cpu_sistema_inicio_pct
+hilos_32__por_bloque,train_numeric,hilos_32,por_bloque,71.6,78.17,2736.0,0.93,64,6.5,248.2,1183747,corriente,21.3
+hilos_32__25k,train_numeric,hilos_32,25k,61.95,66.39,2733.2,0.9,32,3.3,232.6,1183747,corriente,21.8
+1hilo_8__por_bloque,train_numeric,1hilo_8,por_bloque,64.66,69.75,624.9,1.44,256,25.1,328.7,1183747,corriente,19.4
+1hilo_8__25k,train_numeric,1hilo_8,25k,57.08,62.02,606.1,0.93,43,4.4,241.0,1183747,corriente,15.3
+hilos_32__por_bloque,train_date,hilos_32,por_bloque,85.63,89.64,2506.6,1.6,87,10.6,904.1,1183747,corriente,20.1
+hilos_32__25k,train_date,hilos_32,25k,87.05,91.45,2512.8,1.51,44,5.4,867.7,1183747,corriente,15.8
+1hilo_8__por_bloque,train_date,1hilo_8,por_bloque,92.55,96.34,878.6,3.44,345,40.5,1119.2,1183747,corriente,19.8
+1hilo_8__25k,train_date,1hilo_8,25k,699.98,85.52,592.8,1.49,44,5.4,867.7,1183747,corriente,5.1
+hilos_32__por_bloque,train_categorical,hilos_32,por_bloque,99.45,102.2,3751.4,2.57,80,14.5,59.7,1183747,corriente,25.0
+hilos_32__25k,train_categorical,hilos_32,25k,91.18,94.12,3768.1,2.52,40,7.5,50.7,1183747,corriente,11.8
+1hilo_8__por_bloque,train_categorical,1hilo_8,por_bloque,118.56,121.31,1355.7,5.36,320,53.7,134.9,1183747,corriente,3.9
+1hilo_8__25k,train_categorical,1hilo_8,25k,98.82,102.64,782.7,4.19,46,8.6,52.9,1183747,corriente,23.6

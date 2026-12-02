@@ -1,0 +1,6 @@
+archivo,config,repeticion,inicio,segundos_ingesta,cpu_segundos,cpu_sobre_reloj,pico_proceso_mb,energia,cpu_sistema_inicio_pct
+train_date,1hilo_8__25k,1,2026-12-01T22:51:20,82.65,87.33,1.06,593.2,corriente,9.9
+train_date,1hilo_8__por_bloque,1,2026-12-01T22:52:46,1897.11,109.81,0.06,887.9,corriente,74.7
+train_date,1hilo_8__25k,2,2026-12-01T23:24:29,74.79,79.38,1.06,592.8,corriente,25.1
+train_date,1hilo_8__por_bloque,2,2026-12-01T23:25:46,89.88,93.75,1.04,888.4,corriente,33.7
+train_date,1hilo_8__25k,3,2026-12-01T23:27:20,76.44,80.39,1.05,591.6,corriente,4.8

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import glob
 import os
+import secrets
 import shutil
 import socket
 import subprocess
@@ -51,7 +52,12 @@ class PostgresTemporal:
             str(base).encode("ascii")
         except UnicodeEncodeError:
             base = Path(tempfile.gettempdir())
-        self.dir = Path(tempfile.mkdtemp(prefix="pg_calidad_", dir=base))
+        # No se usa tempfile.mkdtemp: desde Python 3.12, en Windows, mkdtemp restringe la
+        # carpeta al usuario actual, e initdb (que al correr como administrador se quita
+        # privilegios) ya no puede escribir dentro. Medido en el CI: "Permission denied"
+        # en Windows con 3.12 y éxito con 3.11.
+        self.dir = base / f"pg_calidad_{secrets.token_hex(6)}"
+        self.dir.mkdir()
         self.datos = self.dir / "datos"
         self.puerto = _puerto_libre()
 

@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows porque ahí corre la automatización real; Linux porque es el estándar de CI.
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Instalar
+        run: python -m pip install -e ".[dev,postgres]"
+      - name: Pruebas
+        # Las pruebas de PostgreSQL levantan un servidor temporal con los binarios que
+        # traen los runners (PGBIN en Windows, /usr/lib/postgresql en Ubuntu).
+        run: python -m pytest -q
+        env:
+          PG_BIN: ${{ runner.os == 'Windows' && env.PGBIN || '' }}
+      - name: Reporte semanal (ayuda de la línea de comandos)
+        run: python -m bosch_calidad.reporte --help
+      - name: Pipeline completo con datos sintéticos
+        # CI no tiene (ni debe tener) los datos de Kaggle: corre todo con datos falsos.
+        run: python -m bosch_calidad.pipeline todo --sintetico
+        env:
+          PYTHONIOENCODING: utf-8
